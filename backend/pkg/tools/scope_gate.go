@@ -14,6 +14,7 @@ import (
 
 	"pentagi/pkg/config"
 	"pentagi/pkg/database"
+	"pentagi/pkg/egress"
 	"pentagi/pkg/scope"
 )
 
@@ -243,4 +244,18 @@ func newScopeGateForFlow(cfg *config.Config, db database.Querier, flowID int64) 
 		return &scopeGate{enabled: true, err: err}
 	}
 	return &scopeGate{enabled: true, roe: roe}
+}
+
+// EgressPolicy generates the sandbox network policy (DNS allowlist +
+// nftables default-deny) for the gate's RoE. Container creation or a
+// privileged sidecar applies it via Policy.ApplyScript; generation here
+// is the wiring point, live enforcement needs the Docker host helper.
+func (g *scopeGate) EgressPolicy(resolved map[string][]string, now time.Time) (*egress.Policy, error) {
+	if g == nil || !g.enabled {
+		return nil, fmt.Errorf("scope enforcement is off; no egress policy")
+	}
+	if g.err != nil || g.roe == nil {
+		return nil, fmt.Errorf("no valid RoE for egress policy: %v", g.err)
+	}
+	return egress.Generate(g.roe, resolved, now)
 }
