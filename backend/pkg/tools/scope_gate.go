@@ -33,6 +33,7 @@ var targetTouchingTools = map[string]bool{
 	TerminalToolName:        true,
 	BrowserToolName:         true,
 	TerminalSessionToolName: true,
+	HTTPBrowserToolName:     true,
 }
 
 func newScopeGate(cfg *config.Config) *scopeGate {
@@ -200,4 +201,19 @@ func atoiOrZero(text string) int {
 		return 0
 	}
 	return port
+}
+
+// checkHostPort is the per-request scope check for tools that make their
+// own network requests (http_browser): every URL and redirect hop passes
+// through it. Nil when enforcement is off.
+func (g *scopeGate) checkHostPort() func(host string, port int) error {
+	if g == nil || !g.enabled {
+		return nil
+	}
+	return func(host string, port int) error {
+		if g.err != nil || g.roe == nil {
+			return fmt.Errorf("scope enforcement enabled but no valid RoE provisioned: %v", g.err)
+		}
+		return g.roe.Check(host, port, time.Now())
+	}
 }

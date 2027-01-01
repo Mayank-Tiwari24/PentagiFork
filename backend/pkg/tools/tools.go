@@ -22,6 +22,7 @@ import (
 	"pentagi/pkg/flowfiles"
 	"pentagi/pkg/graph/model"
 	"pentagi/pkg/graphiti"
+	"pentagi/pkg/httpbrowser"
 	"pentagi/pkg/providers/embeddings"
 	"pentagi/pkg/schema"
 	termsession "pentagi/pkg/terminal"
@@ -194,6 +195,9 @@ type flowToolsExecutor struct {
 
 	// sessionManager owns persistent tmux sessions for this flow.
 	sessionManager *termsession.Manager
+
+	// httpBrowser holds the authenticated HTTP session for this flow.
+	httpBrowser *httpbrowser.Browser
 }
 
 type ContextToolsExecutor interface {
@@ -1408,6 +1412,12 @@ func (fte *flowToolsExecutor) GetPentesterExecutor(cfg PentesterExecutorConfig) 
 		ce.definitions = append(ce.definitions, registryDefinitions[TerminalSessionToolName])
 		ce.handlers[TerminalSessionToolName] = sessionTool.Handle
 	}
+
+	if fte.httpBrowser == nil {
+		fte.httpBrowser = httpbrowser.New(fte.scopeGate.checkHostPort())
+	}
+	ce.definitions = append(ce.definitions, registryDefinitions[HTTPBrowserToolName])
+	ce.handlers[HTTPBrowserToolName] = (&httpBrowserTool{browser: fte.httpBrowser}).Handle
 
 	browser := NewBrowserTool(
 		fte.flowID,

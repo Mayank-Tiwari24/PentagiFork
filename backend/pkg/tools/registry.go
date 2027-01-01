@@ -55,6 +55,7 @@ const (
 	VerifyFindingToolName      = "verify_finding"
 	GetPlaybookToolName        = "get_playbook"
 	TerminalSessionToolName    = "terminal_session"
+	HTTPBrowserToolName        = "http_browser"
 )
 
 type ToolType int
@@ -146,6 +147,7 @@ var toolsTypeMapping = map[string]ToolType{
 	VerifyFindingToolName:      EnvironmentToolType,
 	GetPlaybookToolName:        EnvironmentToolType,
 	TerminalSessionToolName:    EnvironmentToolType,
+	HTTPBrowserToolName:        SearchNetworkToolType,
 }
 
 var reflector = &jsonschema.Reflector{
@@ -478,6 +480,12 @@ var registryDefinitions = map[string]llms.FunctionDefinition{
 		Description: "Persistent interactive terminal session (tmux) for REPLs and long-running tools: create a named session, send input, " +
 			"read only new output, interrupt with Ctrl-C, kill when done. State survives across calls.",
 		Parameters: reflector.Reflect(&TerminalSessionAction{}),
+	},
+	HTTPBrowserToolName: {
+		Name: HTTPBrowserToolName,
+		Description: "HTTP-level browser with a persistent cookie session: navigate, click links, fill and submit forms (login flows), wait for text, snapshot page as text. " +
+			"Every request and redirect is scope-checked; cookies are never shown. No JavaScript execution.",
+		Parameters: reflector.Reflect(&HTTPBrowserAction{}),
 	},
 	WaitFlowCompletionToolName: {
 		Name: WaitFlowCompletionToolName,
