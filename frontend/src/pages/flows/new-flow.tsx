@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 
 import { AppHeader, AppHeaderContent, AppHeaderTitle } from '@/components/layouts/app/app-header';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { FlowForm, type FlowFormValues } from '@/features/flows/flow-form';
+import { buildFlowRoEPayload, saveFlowRoE } from '@/lib/flow-roe';
 import { routes } from '@/lib/routes';
 import { useFlows } from '@/providers/flows-provider';
 import { useProviders } from '@/providers/providers-provider';
@@ -53,6 +55,18 @@ function NewFlow() {
 
             if (!flowId) {
                 return false;
+            }
+
+            const roePayload = buildFlowRoEPayload(values);
+            if (roePayload) {
+                try {
+                    await saveFlowRoE(String(flowId), roePayload);
+                } catch {
+                    toast.error(
+                        'Flow created, but saving the Rules of Engagement failed. ' +
+                            'Scope enforcement will fall back to server configuration.',
+                    );
+                }
             }
 
             navigate(routes.flow(flowId, { tab: flowType }));

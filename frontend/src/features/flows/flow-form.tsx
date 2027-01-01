@@ -57,6 +57,13 @@ const formSchema = z.object({
     useAgents: z.boolean(),
     scopeInclude: z.string().optional(),
     scopeExclude: z.string().optional(),
+    roeAllowHosts: z.string().optional(),
+    roeDenyHosts: z.string().optional(),
+    roeAllowCidrs: z.string().optional(),
+    roeDenyCidrs: z.string().optional(),
+    roeAllowPorts: z.string().optional(),
+    roeWindowHours: z.string().optional(),
+    roeAllowPrivate: z.boolean().optional(),
 });
 
 export interface FlowFormProps {
@@ -157,6 +164,13 @@ export function FlowForm({
             useAgents: defaultValues?.useAgents ?? false,
             scopeInclude: defaultValues?.scopeInclude ?? '',
             scopeExclude: defaultValues?.scopeExclude ?? '',
+            roeAllowHosts: defaultValues?.roeAllowHosts ?? '',
+            roeDenyHosts: defaultValues?.roeDenyHosts ?? '',
+            roeAllowCidrs: defaultValues?.roeAllowCidrs ?? '',
+            roeDenyCidrs: defaultValues?.roeDenyCidrs ?? '',
+            roeAllowPorts: defaultValues?.roeAllowPorts ?? '',
+            roeWindowHours: defaultValues?.roeWindowHours ?? '',
+            roeAllowPrivate: defaultValues?.roeAllowPrivate ?? false,
         },
         schema: formSchema,
     });
@@ -807,7 +821,7 @@ export function FlowForm({
                         className="border-b-0"
                     >
                         <AccordionTrigger className="text-muted-foreground py-2 text-xs hover:no-underline">
-                            Scope of Work (Optional)
+                            Scope of Work / Rules of Engagement (Optional)
                         </AccordionTrigger>
                         <AccordionContent className="flex flex-col gap-4 px-1 pb-4">
                             <FormField
@@ -839,6 +853,126 @@ export function FlowForm({
                                                 className="min-h-[60px] text-xs"
                                                 disabled={isFormDisabled}
                                                 placeholder="e.g. 10.0.0.5, *.staging.example.com"
+                                            />
+                                        </FormControl>
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={control}
+                                name="roeAllowHosts"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel className="text-xs">RoE Allow Hosts (enforced)</FormLabel>
+                                        <FormControl>
+                                            <Textarea
+                                                {...field}
+                                                className="min-h-[36px] text-xs"
+                                                disabled={isFormDisabled}
+                                                placeholder="e.g. app.example.com, *.staging.example.com"
+                                            />
+                                        </FormControl>
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={control}
+                                name="roeDenyHosts"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel className="text-xs">RoE Deny Hosts</FormLabel>
+                                        <FormControl>
+                                            <Textarea
+                                                {...field}
+                                                className="min-h-[36px] text-xs"
+                                                disabled={isFormDisabled}
+                                                placeholder="e.g. admin.example.com"
+                                            />
+                                        </FormControl>
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={control}
+                                name="roeAllowCidrs"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel className="text-xs">RoE Allow CIDRs</FormLabel>
+                                        <FormControl>
+                                            <Textarea
+                                                {...field}
+                                                className="min-h-[36px] text-xs"
+                                                disabled={isFormDisabled}
+                                                placeholder="e.g. 203.0.113.0/24"
+                                            />
+                                        </FormControl>
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={control}
+                                name="roeDenyCidrs"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel className="text-xs">RoE Deny CIDRs</FormLabel>
+                                        <FormControl>
+                                            <Textarea
+                                                {...field}
+                                                className="min-h-[36px] text-xs"
+                                                disabled={isFormDisabled}
+                                                placeholder="e.g. 203.0.113.128/25"
+                                            />
+                                        </FormControl>
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={control}
+                                name="roeAllowPorts"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel className="text-xs">RoE Allow Ports</FormLabel>
+                                        <FormControl>
+                                            <Textarea
+                                                {...field}
+                                                className="min-h-[36px] text-xs"
+                                                disabled={isFormDisabled}
+                                                placeholder="e.g. 80, 443"
+                                            />
+                                        </FormControl>
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={control}
+                                name="roeWindowHours"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel className="text-xs">RoE Window (hours)</FormLabel>
+                                        <FormControl>
+                                            <Textarea
+                                                {...field}
+                                                className="min-h-[36px] text-xs"
+                                                disabled={isFormDisabled}
+                                                placeholder="e.g. 24"
+                                            />
+                                        </FormControl>
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={control}
+                                name="roeAllowPrivate"
+                                render={({ field }) => (
+                                    <FormItem className="flex items-center justify-between">
+                                        <FormLabel className="text-xs">
+                                            RoE Allow Private IPs (only inside allow CIDRs)
+                                        </FormLabel>
+                                        <FormControl>
+                                            <Switch
+                                                checked={field.value ?? false}
+                                                disabled={isFormDisabled}
+                                                onCheckedChange={field.onChange}
                                             />
                                         </FormControl>
                                     </FormItem>

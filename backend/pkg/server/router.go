@@ -566,6 +566,8 @@ func setFlowsGroup(parent *gin.RouterGroup, svc *services.FlowService) {
 		flowsViewGroup.GET("/", svc.GetFlows)
 		flowsViewGroup.GET("/:flowID", svc.GetFlow)
 		flowsViewGroup.GET("/:flowID/graph", svc.GetFlowGraph)
+		flowsViewGroup.GET("/:flowID/roe", svc.GetFlowRoE)
+		flowsViewGroup.POST("/:flowID/roe", svc.CreateFlowRoE)
 	}
 }
 
