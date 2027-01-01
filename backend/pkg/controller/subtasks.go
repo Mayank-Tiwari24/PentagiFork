@@ -8,6 +8,7 @@ import (
 	"sync"
 
 	"pentagi/pkg/database"
+	"pentagi/pkg/opplan"
 	"pentagi/pkg/providers"
 	"pentagi/pkg/tools"
 
@@ -36,6 +37,30 @@ func NewSubtaskController(taskCtx *TaskContext) SubtaskController {
 		taskCtx:  taskCtx,
 		subtasks: make(map[int64]SubtaskWorker),
 	}
+}
+
+// objectiveContext encodes OPPLAN objective metadata for a generated
+// subtask into its context column. Invalid plans (cycle, unknown
+// dependency) degrade to no metadata with a warning rather than blocking
+// the flow: the plan still executes sequentially as before.
+func objectiveContext(plan []tools.SubtaskInfo, info tools.SubtaskInfo) string {
+	objectives := make([]opplan.Objective, 0, len(plan))
+	for _, item := range plan {
+		objectives = append(objectives, opplan.Objective{
+			ID: item.Title, DependsOn: item.DependsOn,
+			RequiredEvidence: item.RequiredEvidence, Role: item.Role,
+			BudgetTokens: item.BudgetTokens, Playbook: item.Playbook,
+		})
+	}
+	if err := opplan.Validate(objectives); err != nil {
+		logrus.WithError(err).Warn("invalid OPPLAN objective metadata; subtasks created without it")
+		return ""
+	}
+	return opplan.Encode(opplan.Objective{
+		ID: info.Title, DependsOn: info.DependsOn,
+		RequiredEvidence: info.RequiredEvidence, Role: info.Role,
+		BudgetTokens: info.BudgetTokens, Playbook: info.Playbook,
+	})
 }
 
 func (stc *subtaskController) LoadSubtasks(ctx context.Context, taskID int64, updater TaskUpdater) error {
@@ -94,6 +119,7 @@ func (stc *subtaskController) GenerateSubtasks(ctx context.Context) error {
 			TaskID:      stc.taskCtx.TaskID,
 			Title:       info.Title,
 			Description: info.Description,
+			Context:     objectiveContext(plan, info),
 		})
 		if err != nil {
 			return fmt.Errorf("failed to create subtask for task %d: %w", stc.taskCtx.TaskID, err)
@@ -150,6 +176,7 @@ func (stc *subtaskController) RefineSubtasks(ctx context.Context) error {
 			TaskID:      stc.taskCtx.TaskID,
 			Title:       info.Title,
 			Description: info.Description,
+			Context:     objectiveContext(plan, info),
 		})
 		if err != nil {
 			return fmt.Errorf("failed to create subtask for task %d: %w", stc.taskCtx.TaskID, err)

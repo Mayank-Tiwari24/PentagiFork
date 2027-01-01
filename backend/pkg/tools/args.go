@@ -54,8 +54,13 @@ type Browser struct {
 }
 
 type SubtaskInfo struct {
-	Title       string `json:"title" jsonschema:"required,title=Subtask title" jsonschema_description:"Engagement-log plan entry — short title of this subtask capturing its main goal as it appears in the engagement plan. Written in the engagement language declared by your system prompt."`
-	Description string `json:"description" jsonschema:"required,title=Subtask to complete" jsonschema_description:"Engagement-log plan entry — full description of this subtask (instructions, rules, requirements, success criteria) as it appears in the engagement plan. Written in the engagement language declared by your system prompt."`
+	Title            string   `json:"title" jsonschema:"required,title=Subtask title" jsonschema_description:"Engagement-log plan entry — short title of this subtask capturing its main goal as it appears in the engagement plan. Written in the engagement language declared by your system prompt."`
+	Description      string   `json:"description" jsonschema:"required,title=Subtask to complete" jsonschema_description:"Engagement-log plan entry — full description of this subtask (instructions, rules, requirements, success criteria) as it appears in the engagement plan. Written in the engagement language declared by your system prompt."`
+	DependsOn        []string `json:"depends_on,omitempty" jsonschema:"title=Depends on" jsonschema_description:"Titles of subtasks that must complete before this one (OPPLAN objective metadata)"`
+	RequiredEvidence []string `json:"required_evidence,omitempty" jsonschema:"title=Required evidence" jsonschema_description:"Evidence that must exist before this subtask can complete, e.g. request-response, negative-control"`
+	Role             string   `json:"role,omitempty" jsonschema:"title=Eligible role" jsonschema_description:"Agent role eligible for this objective, e.g. pentester, coder, searcher"`
+	BudgetTokens     int64    `json:"budget_tokens,omitempty" jsonschema:"title=Budget tokens" jsonschema_description:"Token budget for this objective; 0 means flow default"`
+	Playbook         string   `json:"playbook,omitempty" jsonschema:"title=Playbook" jsonschema_description:"Hunt playbook id for this objective, e.g. idor, ssrf"`
 }
 
 type SubtaskList struct {

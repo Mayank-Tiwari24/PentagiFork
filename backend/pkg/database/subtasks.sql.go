@@ -16,9 +16,10 @@ INSERT INTO subtasks (
   status,
   title,
   description,
-  task_id
+  task_id,
+  context
 ) VALUES (
-  $1, $2, $3, $4
+  $1, $2, $3, $4, $5
 )
 RETURNING id, status, title, description, result, task_id, created_at, updated_at, context
 `
@@ -28,6 +29,7 @@ type CreateSubtaskParams struct {
 	Title       string        `json:"title"`
 	Description string        `json:"description"`
 	TaskID      int64         `json:"task_id"`
+	Context     string        `json:"context"`
 }
 
 func (q *Queries) CreateSubtask(ctx context.Context, arg CreateSubtaskParams) (Subtask, error) {
@@ -36,6 +38,7 @@ func (q *Queries) CreateSubtask(ctx context.Context, arg CreateSubtaskParams) (S
 		arg.Title,
 		arg.Description,
 		arg.TaskID,
+		arg.Context,
 	)
 	var i Subtask
 	err := row.Scan(
