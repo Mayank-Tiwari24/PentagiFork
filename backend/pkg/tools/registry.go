@@ -201,7 +201,7 @@ var registryDefinitions = map[string]llms.FunctionDefinition{
 	},
 	ReportResultToolName: {
 		Name:        ReportResultToolName,
-		Description: "Send the report result to the user with execution status and description",
+		Description: "Send the report result to the user with execution status and description. Structured findings in 'findings' must pass the verification gate (scope proof, evidence, reproduction, negative control, impact, steps) or the report is refused.",
 		Parameters:  reflector.Reflect(&TaskResult{}),
 	},
 	SubtaskListToolName: {

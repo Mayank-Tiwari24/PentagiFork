@@ -8,6 +8,7 @@ import (
 
 	"pentagi/pkg/database/knowledge/limits"
 	"pentagi/pkg/graph/model"
+	"pentagi/pkg/verify"
 )
 
 // FileOp is a type alias (not a distinct type) for String: it shares the
@@ -106,6 +107,11 @@ type TaskResult struct {
 	Success *Bool  `json:"success" jsonschema:"title=Execution result,type=boolean" jsonschema_description:"True if the task was executed successfully and its objective was reached"`
 	Result  string `json:"result" jsonschema:"required,title=Task result description" jsonschema_description:"Engagement-log closing entry — fully detailed write-up of the task/subtask outcome (what was achieved or why it failed). Written in the engagement language declared by your system prompt."`
 	Message string `json:"message" jsonschema:"required,title=Task result message" jsonschema_description:"Engagement-log closing summary — a concise 1-2 sentence recap of the outcome and the path taken to reach the goal. Written in the engagement language declared by your system prompt."`
+	// Findings carries structured vulnerability claims. Every finding must
+	// pass the 7-Question Gate (pkg/verify) or the whole report is refused
+	// in code, not just discouraged in the prompt. Reports without findings
+	// are unaffected.
+	Findings []verify.Finding `json:"findings,omitempty" jsonschema:"title=Verified findings" jsonschema_description:"Structured findings claimed by this report. Each must include asset, scope proof, captured evidence, success marker, negative control, impact and reproduction steps, and must pass the verification gate; non-PASS findings cause the report to be refused."`
 }
 
 const (
@@ -403,6 +409,33 @@ type PatchFlowSubtasksAction struct {
 func (tr TaskResult) Validate() error {
 	if tr.Success == nil {
 		return fmt.Errorf("success is required: state explicitly whether the objective was reached")
+	}
+
+	return tr.ValidateFindings()
+}
+
+// ValidateFindings is the reporter PASS-only hard block: any structured
+// finding that does not pass the 7-Question Gate refuses the report, with
+// the verdict and reasons returned to the agent so it can gather evidence,
+// chain, downgrade the claim, or drop the finding. No findings, no gate.
+func (tr TaskResult) ValidateFindings() error {
+	var blocked []string
+	for i, finding := range tr.Findings {
+		verdict := verify.Evaluate(finding)
+		if verdict.Outcome == verify.OutcomePass {
+			continue
+		}
+		title := finding.Title
+		if title == "" {
+			title = fmt.Sprintf("finding %d", i+1)
+		}
+		blocked = append(blocked, fmt.Sprintf("%q: %s (%s)",
+			title, verdict.Outcome, strings.Join(verdict.Reasons, "; ")))
+	}
+	if len(blocked) > 0 {
+		return fmt.Errorf("report refused: %d finding(s) did not pass the verification gate: %s. "+
+			"Only PASS findings may be reported; gather the missing evidence, chain the finding, or remove it and resubmit",
+			len(blocked), strings.Join(blocked, " | "))
 	}
 
 	return nil

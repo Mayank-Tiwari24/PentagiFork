@@ -45,7 +45,9 @@ func (fp *flowProvider) performTaskResultReporter(
 				return "", fmt.Errorf("failed to unmarshal task result: %w", err)
 			}
 			if err := taskResult.Validate(); err != nil {
-				return "", fmt.Errorf("failed to unmarshal task result: %w", err)
+				// Includes the reporter PASS-only gate: non-PASS findings
+				// refuse the report here, in code.
+				return "", fmt.Errorf("task result refused: %w", err)
 			}
 			return "report result successfully processed", nil
 		},
