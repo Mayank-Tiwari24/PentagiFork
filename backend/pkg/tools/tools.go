@@ -1049,6 +1049,7 @@ func (fte *flowToolsExecutor) GetPrimaryExecutor(cfg PrimaryExecutorConfig) (Con
 			registryDefinitions[SearchToolName],
 			registryDefinitions[ClassifySurfaceToolName],
 			registryDefinitions[VerifyFindingToolName],
+			registryDefinitions[GetPlaybookToolName],
 		},
 		handlers: map[string]ExecutorHandler{
 			FinalyToolName:          cfg.Barrier,
@@ -1060,6 +1061,7 @@ func (fte *flowToolsExecutor) GetPrimaryExecutor(cfg PrimaryExecutorConfig) (Con
 			SearchToolName:          cfg.Searcher,
 			ClassifySurfaceToolName: NewReconVerifyTool().Handle,
 			VerifyFindingToolName:   NewReconVerifyTool().Handle,
+			GetPlaybookToolName:     NewReconVerifyTool().Handle,
 		},
 		barriers: map[string]struct{}{
 			FinalyToolName: {},
@@ -1369,6 +1371,7 @@ func (fte *flowToolsExecutor) GetPentesterExecutor(cfg PentesterExecutorConfig) 
 			registryDefinitions[FileToolName],
 			registryDefinitions[ClassifySurfaceToolName],
 			registryDefinitions[VerifyFindingToolName],
+			registryDefinitions[GetPlaybookToolName],
 		},
 		handlers: map[string]ExecutorHandler{
 			HackResultToolName:      cfg.HackResult,
@@ -1381,6 +1384,7 @@ func (fte *flowToolsExecutor) GetPentesterExecutor(cfg PentesterExecutorConfig) 
 			FileToolName:            term.Handle,
 			ClassifySurfaceToolName: NewReconVerifyTool().Handle,
 			VerifyFindingToolName:   NewReconVerifyTool().Handle,
+			GetPlaybookToolName:     NewReconVerifyTool().Handle,
 		},
 		barriers: map[string]struct{}{
 			HackResultToolName: {},

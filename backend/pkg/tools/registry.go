@@ -53,6 +53,7 @@ const (
 	WaitFlowCompletionToolName = "wait_flow_completion"
 	ClassifySurfaceToolName    = "classify_surface"
 	VerifyFindingToolName      = "verify_finding"
+	GetPlaybookToolName        = "get_playbook"
 )
 
 type ToolType int
@@ -142,6 +143,7 @@ var toolsTypeMapping = map[string]ToolType{
 	WaitFlowCompletionToolName: EnvironmentToolType,
 	ClassifySurfaceToolName:    EnvironmentToolType,
 	VerifyFindingToolName:      EnvironmentToolType,
+	GetPlaybookToolName:        EnvironmentToolType,
 }
 
 var reflector = &jsonschema.Reflector{
@@ -461,6 +463,12 @@ var registryDefinitions = map[string]llms.FunctionDefinition{
 		Description: "Run the 7-Question Gate on a structured finding before reporting it. Returns PASS, KILL, CHAIN-REQUIRED or DOWNGRADE. " +
 			"Only PASS findings may be reported; KILL findings must not be reported.",
 		Parameters: reflector.Reflect(&VerifyFindingAction{}),
+	},
+	GetPlaybookToolName: {
+		Name: GetPlaybookToolName,
+		Description: "Fetch the full hunt playbook (steps, required evidence, negative controls) for one surface class from classify_surface output. " +
+			"Fetch only the playbook you are about to hunt.",
+		Parameters: reflector.Reflect(&GetPlaybookAction{}),
 	},
 	WaitFlowCompletionToolName: {
 		Name: WaitFlowCompletionToolName,

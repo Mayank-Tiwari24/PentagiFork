@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"strings"
 
+	"pentagi/pkg/playbooks"
 	"pentagi/pkg/recon"
 	"pentagi/pkg/verify"
 )
@@ -25,6 +26,12 @@ type VerifyFindingAction struct {
 	Finding verify.Finding `json:"finding" jsonschema:"required,title=Finding" jsonschema_description:"Structured finding with evidence and negative control"`
 }
 
+// GetPlaybookAction is the get_playbook tool argument shape.
+type GetPlaybookAction struct {
+	Message string `json:"message" jsonschema:"required,title=Playbook message" jsonschema_description:"Why you need this playbook"`
+	ID      string `json:"id" jsonschema:"required,title=Playbook ID" jsonschema_description:"Playbook id from classify_surface output, e.g. idor, ssrf, oauth"`
+}
+
 // ReconVerifyTool serves deterministic recon classification and the
 // 7-Question finding gate to agents. No network, no LLM: cheap, repeatable,
 // and identical for every agent that asks.
@@ -38,6 +45,8 @@ func (t *ReconVerifyTool) Handle(_ context.Context, name string, args json.RawMe
 		return t.classify(args)
 	case VerifyFindingToolName:
 		return t.verifyFinding(args)
+	case GetPlaybookToolName:
+		return t.getPlaybook(args)
 	default:
 		return "", fmt.Errorf("unknown recon/verify tool %q", name)
 	}
@@ -99,4 +108,20 @@ func (t *ReconVerifyTool) verifyFinding(args json.RawMessage) (string, error) {
 	}
 	sb.Write(out)
 	return sb.String(), nil
+}
+
+func (t *ReconVerifyTool) getPlaybook(args json.RawMessage) (string, error) {
+	var action GetPlaybookAction
+	if err := json.Unmarshal(args, &action); err != nil {
+		return fmt.Sprintf("failed to parse get_playbook arguments: %v: fix it", err), nil
+	}
+	pb, ok := playbooks.Get(action.ID)
+	if !ok {
+		ids := make([]string, 0, 12)
+		for _, all := range playbooks.All() {
+			ids = append(ids, all.ID)
+		}
+		return fmt.Sprintf("unknown playbook %q; available: %s", action.ID, strings.Join(ids, ", ")), nil
+	}
+	return playbooks.RenderDetail(pb), nil
 }
