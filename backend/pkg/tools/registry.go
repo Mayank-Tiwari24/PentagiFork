@@ -56,6 +56,7 @@ const (
 	GetPlaybookToolName        = "get_playbook"
 	TerminalSessionToolName    = "terminal_session"
 	HTTPBrowserToolName        = "http_browser"
+	ExploitGateToolName        = "exploit_gate"
 )
 
 type ToolType int
@@ -148,6 +149,7 @@ var toolsTypeMapping = map[string]ToolType{
 	GetPlaybookToolName:        EnvironmentToolType,
 	TerminalSessionToolName:    EnvironmentToolType,
 	HTTPBrowserToolName:        SearchNetworkToolType,
+	ExploitGateToolName:        EnvironmentToolType,
 }
 
 var reflector = &jsonschema.Reflector{
@@ -486,6 +488,12 @@ var registryDefinitions = map[string]llms.FunctionDefinition{
 		Description: "HTTP-level browser with a persistent cookie session: navigate, click links, fill and submit forms (login flows), wait for text, snapshot page as text. " +
 			"Every request and redirect is scope-checked; cookies are never shown. No JavaScript execution.",
 		Parameters: reflector.Reflect(&HTTPBrowserAction{}),
+	},
+	ExploitGateToolName: {
+		Name: ExploitGateToolName,
+		Description: "Judge whether a known-vulnerability exploit candidate may run: version evidence, backport check, reviewed+hashed PoC, " +
+			"declared success marker and negative control, operator approval for high-impact classes. Always call before running any public PoC.",
+		Parameters: reflector.Reflect(&ExploitGateAction{}),
 	},
 	WaitFlowCompletionToolName: {
 		Name: WaitFlowCompletionToolName,

@@ -1380,6 +1380,7 @@ func (fte *flowToolsExecutor) GetPentesterExecutor(cfg PentesterExecutorConfig) 
 			registryDefinitions[ClassifySurfaceToolName],
 			registryDefinitions[VerifyFindingToolName],
 			registryDefinitions[GetPlaybookToolName],
+			registryDefinitions[ExploitGateToolName],
 		},
 		handlers: map[string]ExecutorHandler{
 			HackResultToolName:      cfg.HackResult,
@@ -1393,6 +1394,7 @@ func (fte *flowToolsExecutor) GetPentesterExecutor(cfg PentesterExecutorConfig) 
 			ClassifySurfaceToolName: NewReconVerifyTool().Handle,
 			VerifyFindingToolName:   NewReconVerifyTool().Handle,
 			GetPlaybookToolName:     NewReconVerifyTool().Handle,
+			ExploitGateToolName:     NewReconVerifyTool().Handle,
 		},
 		barriers: map[string]struct{}{
 			HackResultToolName: {},
