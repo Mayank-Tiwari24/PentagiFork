@@ -51,6 +51,8 @@ const (
 	SubmitFlowInputToolName    = "submit_flow_input"
 	PatchFlowSubtasksToolName  = "patch_flow_subtasks"
 	WaitFlowCompletionToolName = "wait_flow_completion"
+	ClassifySurfaceToolName    = "classify_surface"
+	VerifyFindingToolName      = "verify_finding"
 )
 
 type ToolType int
@@ -138,6 +140,8 @@ var toolsTypeMapping = map[string]ToolType{
 	SubmitFlowInputToolName:    EnvironmentToolType,
 	PatchFlowSubtasksToolName:  EnvironmentToolType,
 	WaitFlowCompletionToolName: EnvironmentToolType,
+	ClassifySurfaceToolName:    EnvironmentToolType,
+	VerifyFindingToolName:      EnvironmentToolType,
 }
 
 var reflector = &jsonschema.Reflector{
@@ -445,6 +449,18 @@ var registryDefinitions = map[string]llms.FunctionDefinition{
 			"After patching, submit new input to trigger execution of the updated plan. " +
 			"Returns an error if a task is currently running — cancel it first.",
 		Parameters: reflector.Reflect(&PatchFlowSubtasksAction{}),
+	},
+	ClassifySurfaceToolName: {
+		Name: ClassifySurfaceToolName,
+		Description: "Deterministically classify raw enumeration URLs into ranked attack surfaces with suggested playbooks. " +
+			"Always run this on recon output before planning hunts; never plan from raw URL lists. No network access.",
+		Parameters: reflector.Reflect(&ClassifySurfaceAction{}),
+	},
+	VerifyFindingToolName: {
+		Name: VerifyFindingToolName,
+		Description: "Run the 7-Question Gate on a structured finding before reporting it. Returns PASS, KILL, CHAIN-REQUIRED or DOWNGRADE. " +
+			"Only PASS findings may be reported; KILL findings must not be reported.",
+		Parameters: reflector.Reflect(&VerifyFindingAction{}),
 	},
 	WaitFlowCompletionToolName: {
 		Name: WaitFlowCompletionToolName,

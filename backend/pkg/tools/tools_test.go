@@ -629,6 +629,7 @@ func toolsAgentExecutorCases() ([]toolsAgentExecutorCase, func(ExecutorHandler) 
 			tools: map[string]string{
 				"done": "Barrier", "ask": "Barrier", "advice": "Adviser", "coder": "Coder",
 				"maintenance": "Installer", "memorist": "Memorist", "pentester": "Pentester", "search": "Searcher",
+				"classify_surface": "", "verify_finding": "",
 			},
 			optional: []string{"ask"},
 			barriers: []string{"done", "ask"},
@@ -687,7 +688,7 @@ func toolsAgentExecutorCases() ([]toolsAgentExecutorCase, func(ExecutorHandler) 
 				"hack_result": "HackResult", "advice": "Adviser", "coder": "Coder", "maintenance": "Installer",
 				"memorist": "Memorist", "search": "Searcher",
 				"terminal": "", "file": "", "browser": "", "store_guide": "", "search_guide": "",
-				"graphiti_search": "", "web_search": "",
+				"graphiti_search": "", "web_search": "", "classify_surface": "", "verify_finding": "",
 			},
 			optional: []string{"browser", "store_guide", "search_guide", "graphiti_search", "web_search"},
 			barriers: []string{"hack_result"},
