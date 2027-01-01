@@ -24,6 +24,7 @@ import (
 	"pentagi/pkg/graphiti"
 	"pentagi/pkg/providers/embeddings"
 	"pentagi/pkg/schema"
+	termsession "pentagi/pkg/terminal"
 
 	"github.com/moby/moby/client"
 	"github.com/sirupsen/logrus"
@@ -190,6 +191,9 @@ type flowToolsExecutor struct {
 	definitions map[string]llms.FunctionDefinition
 	handlers    map[string]ExecutorHandler
 	scopeGate   *scopeGate
+
+	// sessionManager owns persistent tmux sessions for this flow.
+	sessionManager *termsession.Manager
 }
 
 type ContextToolsExecutor interface {
@@ -1390,6 +1394,19 @@ func (fte *flowToolsExecutor) GetPentesterExecutor(cfg PentesterExecutorConfig) 
 			HackResultToolName: {},
 		},
 		summarizer: cfg.Summarizer,
+	}
+
+	if fte.sessionManager == nil {
+		if termImpl, ok := term.(*terminal); ok {
+			fte.sessionManager = termsession.NewManager(func(ctx context.Context, command string) (string, error) {
+				return termImpl.ExecCommand(ctx, "", command, false, 30*time.Second)
+			}, 8, 2*time.Hour)
+		}
+	}
+	if fte.sessionManager != nil {
+		sessionTool := &terminalSessionTool{manager: fte.sessionManager}
+		ce.definitions = append(ce.definitions, registryDefinitions[TerminalSessionToolName])
+		ce.handlers[TerminalSessionToolName] = sessionTool.Handle
 	}
 
 	browser := NewBrowserTool(

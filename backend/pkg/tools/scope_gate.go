@@ -30,8 +30,9 @@ type scopeGate struct {
 // targetTouchingTools can reach the target directly. File, memory and
 // search tools keep working regardless of scope state.
 var targetTouchingTools = map[string]bool{
-	TerminalToolName: true,
-	BrowserToolName:  true,
+	TerminalToolName:        true,
+	BrowserToolName:         true,
+	TerminalSessionToolName: true,
 }
 
 func newScopeGate(cfg *config.Config) *scopeGate {

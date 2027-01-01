@@ -688,7 +688,7 @@ func toolsAgentExecutorCases() ([]toolsAgentExecutorCase, func(ExecutorHandler) 
 				"hack_result": "HackResult", "advice": "Adviser", "coder": "Coder", "maintenance": "Installer",
 				"memorist": "Memorist", "search": "Searcher",
 				"terminal": "", "file": "", "browser": "", "store_guide": "", "search_guide": "",
-				"graphiti_search": "", "web_search": "", "classify_surface": "", "verify_finding": "", "get_playbook": "",
+				"graphiti_search": "", "web_search": "", "classify_surface": "", "verify_finding": "", "get_playbook": "", "terminal_session": "",
 			},
 			optional: []string{"browser", "store_guide", "search_guide", "graphiti_search", "web_search"},
 			barriers: []string{"hack_result"},

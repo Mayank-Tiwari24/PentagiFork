@@ -54,6 +54,7 @@ const (
 	ClassifySurfaceToolName    = "classify_surface"
 	VerifyFindingToolName      = "verify_finding"
 	GetPlaybookToolName        = "get_playbook"
+	TerminalSessionToolName    = "terminal_session"
 )
 
 type ToolType int
@@ -144,6 +145,7 @@ var toolsTypeMapping = map[string]ToolType{
 	ClassifySurfaceToolName:    EnvironmentToolType,
 	VerifyFindingToolName:      EnvironmentToolType,
 	GetPlaybookToolName:        EnvironmentToolType,
+	TerminalSessionToolName:    EnvironmentToolType,
 }
 
 var reflector = &jsonschema.Reflector{
@@ -155,6 +157,7 @@ var reflector = &jsonschema.Reflector{
 var allowedSummarizingToolsResult = []string{
 	TerminalToolName,
 	BrowserToolName,
+	TerminalSessionToolName,
 }
 
 // Results later subtasks recall from memory; losing the search agent's findings degrades them silently.
@@ -469,6 +472,12 @@ var registryDefinitions = map[string]llms.FunctionDefinition{
 		Description: "Fetch the full hunt playbook (steps, required evidence, negative controls) for one surface class from classify_surface output. " +
 			"Fetch only the playbook you are about to hunt.",
 		Parameters: reflector.Reflect(&GetPlaybookAction{}),
+	},
+	TerminalSessionToolName: {
+		Name: TerminalSessionToolName,
+		Description: "Persistent interactive terminal session (tmux) for REPLs and long-running tools: create a named session, send input, " +
+			"read only new output, interrupt with Ctrl-C, kill when done. State survives across calls.",
+		Parameters: reflector.Reflect(&TerminalSessionAction{}),
 	},
 	WaitFlowCompletionToolName: {
 		Name: WaitFlowCompletionToolName,
