@@ -9,6 +9,7 @@ import (
 	"sync"
 	"sync/atomic"
 
+	"pentagi/pkg/budget"
 	"pentagi/pkg/cast"
 	"pentagi/pkg/config"
 	"pentagi/pkg/csum"
@@ -167,6 +168,10 @@ type flowProvider struct {
 	maxGACallsLimit int
 	maxLACallsLimit int
 	buildMonitor    executionMonitorBuilder
+
+	// budgetTracker caps total spend for this flow across every nested
+	// agent chain. Created lazily from config on first use.
+	budgetTracker *budget.Tracker
 
 	provider.Provider
 }

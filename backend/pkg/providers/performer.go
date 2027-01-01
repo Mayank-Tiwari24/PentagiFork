@@ -5,11 +5,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
 
+	"pentagi/pkg/budget"
 	"pentagi/pkg/cast"
 	"pentagi/pkg/csum"
 	"pentagi/pkg/database"
@@ -114,6 +116,18 @@ func (fp *flowProvider) performAgentChain(
 	}
 
 	for iteration := 0; ; iteration++ {
+		// Hard per-flow budget across every nested chain. Hunting stops at
+		// the reserve boundary so verification/reporting always has spend
+		// left; assistant and reporter chains may use the full budget.
+		budgetPhase := budget.PhaseHunt
+		if optAgentType == pconfig.OptionsTypeAssistant {
+			budgetPhase = budget.PhaseVerifyReport
+		}
+		if err := fp.flowBudget().Check(budgetPhase, time.Now()); err != nil {
+			logger.WithError(err).Error("flow budget exhausted, stopping agent chain")
+			return fmt.Errorf("%w: %s", ErrAgentModelCall, err)
+		}
+
 		if iteration >= maxCallsLimit {
 			msg := fmt.Sprintf("agent chain exceeded maximum iterations (%d)", maxCallsLimit)
 			logger.WithField("iteration", iteration).Error(msg)
@@ -939,6 +953,26 @@ func (fp *flowProvider) updateMsgChain(
 	return nil
 }
 
+// flowBudget returns the per-flow budget tracker, creating it from config
+// on first use. Every nested agent chain of this flow shares the tracker,
+// so delegation cannot multiply spend past the caps.
+func (fp *flowProvider) flowBudget() *budget.Tracker {
+	fp.mx.Lock()
+	defer fp.mx.Unlock()
+	if fp.budgetTracker == nil {
+		fp.budgetTracker = budget.NewTracker(budget.Limits{
+			MaxTokens:       int64(fp.cfg.FlowMaxTokens),
+			MaxRequests:     fp.cfg.FlowMaxRequests,
+			MaxCostCents:    int64(fp.cfg.FlowMaxCostCents),
+			MaxWall:         time.Duration(fp.cfg.FlowMaxWallMinutes) * time.Minute,
+			ReservePercent:  fp.cfg.FlowReservePercent,
+			DuplicateLimit:  fp.cfg.FlowDuplicateLimit,
+			NoProgressAfter: time.Duration(fp.cfg.FlowNoProgressMins) * time.Minute,
+		}, time.Now())
+	}
+	return fp.budgetTracker
+}
+
 func (fp *flowProvider) updateMsgChainUsage(
 	ctx context.Context,
 	chainID int64,
@@ -954,6 +988,16 @@ func (fp *flowProvider) updateMsgChainUsage(
 	price := fp.GetPriceInfo(optAgentType)
 	if price != nil {
 		usage.UpdateCost(price)
+	}
+
+	// Record spend against the per-flow budget. Crossing a cap is logged
+	// here and enforced at the next chain iteration, so the usage row
+	// below is never lost.
+	totalTokens := usage.Input + usage.Output + usage.CacheRead + usage.CacheWrite
+	costCents := int64(math.Round((usage.CostInput + usage.CostOutput) * 100))
+	if err := fp.flowBudget().RecordRequest(totalTokens, costCents, time.Now()); err != nil {
+		logrus.WithContext(ctx).WithError(err).WithField("flow_id", fp.flowID).
+			Warn("flow budget cap reached; chain stops at next iteration")
 	}
 
 	_, err := fp.db.UpdateMsgChainUsage(ctx, database.UpdateMsgChainUsageParams{
