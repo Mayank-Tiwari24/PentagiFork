@@ -65,7 +65,44 @@ func TestPreFilterTerminalResult_SQLMap(t *testing.T) {
 	assert.Contains(t, filtered, "parameter 'id' is vulnerable")
 	assert.Contains(t, filtered, "the back-end DBMS is MySQL")
 	assert.Contains(t, filtered, "[*] app_db")
-	assert.NotContains(t, filtered, "[PAYLOAD]")
+	// Payloads are reproduction evidence and must survive, deduplicated.
+	assert.Contains(t, filtered, "[PAYLOAD] id=1 AND 1=1")
+	assert.Equal(t, 1, strings.Count(filtered, "[PAYLOAD]"))
+}
+
+func TestPreserveEvidenceLines(t *testing.T) {
+	middle := strings.Join([]string{
+		"boring progress line",
+		"[PAYLOAD] id=1 UNION SELECT password FROM users",
+		"another boring line",
+		"parameter 'id' is vulnerable",
+		"[PAYLOAD] id=1 UNION SELECT password FROM users",
+		"flag{captured}",
+	}, "\n")
+
+	kept := preserveEvidenceLines(middle, 4096)
+	assert.Contains(t, kept, "[PAYLOAD] id=1 UNION SELECT password FROM users")
+	assert.Contains(t, kept, "is vulnerable")
+	assert.Contains(t, kept, "flag{captured}")
+	assert.NotContains(t, kept, "boring")
+	assert.Equal(t, 1, strings.Count(kept, "UNION SELECT"))
+
+	assert.Equal(t, "", preserveEvidenceLines("nothing relevant here", 4096))
+	assert.Equal(t, "", preserveEvidenceLines(middle, 0))
+}
+
+func TestTruncateResult_PreservesMiddleEvidence(t *testing.T) {
+	var sb strings.Builder
+	sb.WriteString(strings.Repeat("head noise line\n", 2000))
+	sb.WriteString("[PAYLOAD] id=1 AND SLEEP(5)\n")
+	sb.WriteString("login successful as admin\n")
+	sb.WriteString(strings.Repeat("tail noise line\n", 2000))
+
+	truncated := truncateResult(sb.String())
+	assert.Contains(t, truncated, "[truncated]")
+	assert.Contains(t, truncated, "[PAYLOAD] id=1 AND SLEEP(5)")
+	assert.Contains(t, truncated, "login successful as admin")
+	assert.Less(t, len(truncated), len(sb.String()))
 }
 
 func TestPreFilterTerminalResult_Hydra(t *testing.T) {
@@ -230,4 +267,3 @@ func TestPreFilterTerminalResult_Masscan(t *testing.T) {
 	assert.Contains(t, filtered, "| 192.168.1.50 | 8080 | tcp |")
 	assert.NotContains(t, filtered, "rate: 1000-kpps")
 }
-

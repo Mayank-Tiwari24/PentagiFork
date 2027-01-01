@@ -413,6 +413,8 @@ func filterSQLMapOutput(result string) string {
 	}
 
 	count := 0
+	payloadCount := 0
+	seenPayloads := make(map[string]bool)
 	lines := strings.Split(result, "\n")
 	for _, line := range lines {
 		trimmed := strings.TrimSpace(line)
@@ -421,8 +423,22 @@ func filterSQLMapOutput(result string) string {
 		}
 
 		if strings.Contains(trimmed, "[INFO] testing ") ||
-			strings.Contains(trimmed, "[INFO] resumed: ") ||
-			strings.Contains(trimmed, "[PAYLOAD] ") {
+			strings.Contains(trimmed, "[INFO] resumed: ") {
+			continue
+		}
+
+		// Payloads are evidence: the exact input that proved injection must
+		// survive filtering for reproduction. Dedupe and cap them so a long
+		// run cannot flood the result.
+		if strings.Contains(trimmed, "[PAYLOAD] ") {
+			if seenPayloads[trimmed] || payloadCount >= maxPreservedPayloadLines {
+				continue
+			}
+			seenPayloads[trimmed] = true
+			payloadCount++
+			sb.WriteString(trimmed)
+			sb.WriteByte('\n')
+			count++
 			continue
 		}
 
@@ -539,7 +555,7 @@ func filterWPScanOutput(result string) string {
 }
 
 var (
-	staticAssetRegex = regexp.MustCompile(`(?i)\.(png|jpg|jpeg|gif|svg|ico|css|woff|woff2|ttf|eot|mp4|mp3|avi|webp|pdf)$`)
+	staticAssetRegex     = regexp.MustCompile(`(?i)\.(png|jpg|jpeg|gif|svg|ico|css|woff|woff2|ttf|eot|mp4|mp3|avi|webp|pdf)$`)
 	highInterestURLRegex = regexp.MustCompile(`(?i)(\?|\&|\.(php|asp|aspx|jsp|json|action|do|xml|conf|env|bak|git|sql|yaml|yml)|/(api|admin|login|auth|token|secret|user|upload|v[0-9]+|swagger|graphql|actuator|debug|console))`)
 )
 
@@ -695,3 +711,42 @@ func filterMasscanOutput(result string) string {
 	return sb.String()
 }
 
+// --- Evidence preservation for tiered truncation ---
+
+// maxPreservedPayloadLines caps sqlmap payload lines kept by the filter.
+const maxPreservedPayloadLines = 50
+
+// evidenceLinePattern matches lines that carry proof of a finding: payloads,
+// success markers, flags and credential material. These lines stay in the
+// tool result shown to the agent (same as today); they are never written to
+// logs by this code.
+var evidenceLinePattern = regexp.MustCompile(`(?i)(\[payload\]|\[critical\]|is vulnerable|vulnerab|success|flag\{|password|passwd|secret|token|api[_-]?key|authorization:|set-cookie:|\[\+\]|valid login|login successful|access granted|root:|uid=\d+)`)
+
+// preserveEvidenceLines extracts deduplicated evidence lines from the middle
+// section of a large result that head+tail truncation would otherwise drop.
+// The returned block is capped at maxBytes.
+func preserveEvidenceLines(middle string, maxBytes int) string {
+	if middle == "" || maxBytes <= 0 {
+		return ""
+	}
+	seen := make(map[string]bool)
+	var kept []string
+	size := 0
+	for _, line := range strings.Split(middle, "\n") {
+		trimmed := strings.TrimSpace(line)
+		if trimmed == "" || seen[trimmed] || !evidenceLinePattern.MatchString(trimmed) {
+			continue
+		}
+		if size+len(trimmed)+1 > maxBytes {
+			break
+		}
+		seen[trimmed] = true
+		kept = append(kept, trimmed)
+		size += len(trimmed) + 1
+	}
+	if len(kept) == 0 {
+		return ""
+	}
+	return fmt.Sprintf("\n[evidence lines preserved from truncated middle: %d]\n%s\n",
+		len(kept), strings.Join(kept, "\n"))
+}

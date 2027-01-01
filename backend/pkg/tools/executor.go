@@ -469,9 +469,15 @@ func truncateResult(result string) string {
 		tail++
 	}
 
-	return fmt.Sprintf("%s\n[0:%d bytes]\n... [truncated] ...\n[%d:%d bytes]\n%s",
+	// Tiered truncation: head + tail + evidence lines rescued from the
+	// dropped middle, so payloads and success markers survive even when
+	// they sit far from either end of a huge result.
+	evidence := preserveEvidenceLines(result[head:tail], DefaultResultSizeLimit)
+
+	return fmt.Sprintf("%s\n[0:%d bytes]\n... [truncated] ...%s\n[%d:%d bytes]\n%s",
 		result[:head],
 		head,
+		evidence,
 		tail,
 		len(result),
 		result[tail:],
