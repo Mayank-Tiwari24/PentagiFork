@@ -320,14 +320,18 @@ type Config struct {
 	// Hard spend caps for one flow. Zero or negative values fall back to
 	// the package defaults; there is no unlimited mode. Defaults are sized
 	// from an observed full scan (~23.5M tokens / 862 requests / $1.88).
-	FlowMaxTokens      int  `env:"FLOW_MAX_TOKENS" envDefault:"30000000"`
-	FlowMaxRequests    int  `env:"FLOW_MAX_REQUESTS" envDefault:"1000"`
-	FlowMaxCostCents   int  `env:"FLOW_MAX_COST_CENTS" envDefault:"500"`
-	FlowMaxWallMinutes int  `env:"FLOW_MAX_WALL_MINUTES" envDefault:"240"`
-	FlowReservePercent int  `env:"FLOW_RESERVE_PERCENT" envDefault:"15"`
-	FlowDuplicateLimit int  `env:"FLOW_DUPLICATE_LIMIT" envDefault:"5"`
-	FlowNoProgressMins int  `env:"FLOW_NO_PROGRESS_MINUTES" envDefault:"30"`
-	ScopeEnforcementOn bool `env:"SCOPE_ENFORCEMENT_ENABLED" envDefault:"false"`
+	FlowMaxTokens      int    `env:"FLOW_MAX_TOKENS" envDefault:"30000000"`
+	FlowMaxRequests    int    `env:"FLOW_MAX_REQUESTS" envDefault:"1000"`
+	FlowMaxCostCents   int    `env:"FLOW_MAX_COST_CENTS" envDefault:"500"`
+	FlowMaxWallMinutes int    `env:"FLOW_MAX_WALL_MINUTES" envDefault:"240"`
+	FlowReservePercent int    `env:"FLOW_RESERVE_PERCENT" envDefault:"15"`
+	FlowDuplicateLimit int    `env:"FLOW_DUPLICATE_LIMIT" envDefault:"5"`
+	FlowNoProgressMins int    `env:"FLOW_NO_PROGRESS_MINUTES" envDefault:"30"`
+	ModelTierPreset    string `env:"MODEL_TIER_PRESET" envDefault:""`
+	ModelTierHigh      string `env:"MODEL_TIER_HIGH" envDefault:""`
+	ModelTierMid       string `env:"MODEL_TIER_MID" envDefault:""`
+	ModelTierLow       string `env:"MODEL_TIER_LOW" envDefault:""`
+	ScopeEnforcementOn bool   `env:"SCOPE_ENFORCEMENT_ENABLED" envDefault:"false"`
 
 	// === Scope/RoE provisioning (interim, env-based; pkg/scope) ===
 	// Comma-separated lists. Enforcement on + no valid RoE = target-touching
