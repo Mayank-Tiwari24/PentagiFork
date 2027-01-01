@@ -329,6 +329,19 @@ type Config struct {
 	FlowNoProgressMins int  `env:"FLOW_NO_PROGRESS_MINUTES" envDefault:"30"`
 	ScopeEnforcementOn bool `env:"SCOPE_ENFORCEMENT_ENABLED" envDefault:"false"`
 
+	// === Scope/RoE provisioning (interim, env-based; pkg/scope) ===
+	// Comma-separated lists. Enforcement on + no valid RoE = target-touching
+	// tools (terminal, browser) refuse every call, fail closed.
+	ScopeAllowHosts   string `env:"SCOPE_ALLOW_HOSTS"`
+	ScopeDenyHosts    string `env:"SCOPE_DENY_HOSTS"`
+	ScopeAllowCIDRs   string `env:"SCOPE_ALLOW_CIDRS"`
+	ScopeDenyCIDRs    string `env:"SCOPE_DENY_CIDRS"`
+	ScopeAllowPorts   string `env:"SCOPE_ALLOW_PORTS"`
+	ScopeWindowHours  int    `env:"SCOPE_WINDOW_HOURS" envDefault:"0"`
+	ScopeWindowStart  string `env:"SCOPE_WINDOW_START"`
+	ScopeWindowEnd    string `env:"SCOPE_WINDOW_END"`
+	ScopeAllowPrivate bool   `env:"SCOPE_ALLOW_PRIVATE" envDefault:"false"`
+
 	// === Agent Planning Phase Configuration ===
 	AgentPlanningStepEnabled bool `env:"AGENT_PLANNING_STEP_ENABLED" envDefault:"false"`
 

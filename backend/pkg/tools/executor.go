@@ -155,6 +155,7 @@ type customExecutor struct {
 	handlers    map[string]ExecutorHandler
 	barriers    map[string]struct{}
 	summarizer  SummarizeHandler
+	scopeGate   *scopeGate
 }
 
 func (ce *customExecutor) Tools() []llms.Tool {
@@ -296,6 +297,17 @@ func (ce *customExecutor) Execute(
 	var raw any
 	if err := json.Unmarshal(args, &raw); err != nil {
 		return fmt.Sprintf("failed to unmarshal '%s' tool call arguments: %v: fix it", name, err), nil
+	}
+
+	// Scope/RoE gate: refuse out-of-scope target-touching calls before the
+	// handler runs. Returned as a result, not an error, so the agent can
+	// correct course inside the authorized boundary.
+	if refusal, blocked := ce.scopeGate.check(name, args, time.Now()); blocked {
+		logrus.WithContext(ctx).WithFields(enrichLogrusFields(ce.flowID, ce.taskID, ce.subtaskID, logrus.Fields{
+			"tool":         name,
+			"tool_call_id": id,
+		})).Warn("scope gate refused tool call")
+		return refusal, nil
 	}
 
 	toolType := GetToolType(name)
