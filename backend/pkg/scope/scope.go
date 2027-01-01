@@ -29,27 +29,27 @@ var (
 // RoE is one immutable, operator-approved scope version. Agents never edit
 // it; a scope change creates a new version and is audit-logged by callers.
 type RoE struct {
-	Version int
+	Version int `json:"version"`
 	// AllowHosts holds exact hosts ("app.example.com") and subdomain
 	// wildcards ("*.example.com", which does not admit the apex).
-	AllowHosts []string
+	AllowHosts []string `json:"allow_hosts"`
 	// DenyHosts always wins over AllowHosts.
-	DenyHosts []string
+	DenyHosts []string `json:"deny_hosts"`
 	// AllowCIDRs holds authorized IP ranges, e.g. "203.0.113.0/24".
-	AllowCIDRs []string
+	AllowCIDRs []string `json:"allow_cidrs"`
 	// DenyCIDRs always wins over AllowCIDRs.
-	DenyCIDRs []string
+	DenyCIDRs []string `json:"deny_cidrs"`
 	// AllowPorts, when non-empty, restricts target ports. A target check
 	// without a port is refused while this list is set.
-	AllowPorts []int
+	AllowPorts []int `json:"allow_ports"`
 	// StartsAt/EndsAt bound the authorized window. Zero means unbounded on
 	// that side; both zero is refused as unconfigured.
-	StartsAt time.Time
-	EndsAt   time.Time
+	StartsAt time.Time `json:"starts_at"`
+	EndsAt   time.Time `json:"ends_at"`
 	// AllowPrivate permits private/metadata addresses only when they are
 	// also explicitly inside AllowCIDRs. Default false: internal and cloud
 	// metadata addresses are always refused.
-	AllowPrivate bool
+	AllowPrivate bool `json:"allow_private"`
 }
 
 // Validate reports whether the RoE is usable at all. An RoE that fails

@@ -402,7 +402,7 @@ func NewFlowToolsExecutor(
 		functions:   functions,
 		replacer:    sharedReplacer,
 		cfg:         cfg,
-		scopeGate:   newScopeGate(cfg),
+		scopeGate:   newScopeGateForFlow(cfg, db, flowID),
 		flowID:      flowID,
 		userID:      userID,
 		definitions: make(map[string]llms.FunctionDefinition),

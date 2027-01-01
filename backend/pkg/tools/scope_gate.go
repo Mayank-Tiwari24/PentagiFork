@@ -1,7 +1,10 @@
 package tools
 
 import (
+	"context"
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"regexp"
 	"sort"
@@ -10,6 +13,7 @@ import (
 	"time"
 
 	"pentagi/pkg/config"
+	"pentagi/pkg/database"
 	"pentagi/pkg/scope"
 )
 
@@ -216,4 +220,27 @@ func (g *scopeGate) checkHostPort() func(host string, port int) error {
 		}
 		return g.roe.Check(host, port, time.Now())
 	}
+}
+
+// newScopeGateForFlow loads the flow's stored RoE (latest version) when
+// enforcement is on, falling back to env provisioning only when the flow
+// has no stored RoE. A stored-but-invalid RoE fails closed; it never
+// silently downgrades to the env boundary.
+func newScopeGateForFlow(cfg *config.Config, db database.Querier, flowID int64) *scopeGate {
+	gate := newScopeGate(cfg)
+	if !gate.enabled || db == nil {
+		return gate
+	}
+	row, err := db.GetLatestFlowRoE(context.Background(), flowID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return gate // env fallback
+	}
+	if err != nil {
+		return &scopeGate{enabled: true, err: fmt.Errorf("load stored RoE: %w", err)}
+	}
+	roe, err := scope.Decode(row.Roe)
+	if err != nil {
+		return &scopeGate{enabled: true, err: err}
+	}
+	return &scopeGate{enabled: true, roe: roe}
 }
