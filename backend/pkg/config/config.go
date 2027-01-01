@@ -332,6 +332,8 @@ type Config struct {
 	ModelTierMid       string `env:"MODEL_TIER_MID" envDefault:""`
 	ModelTierLow       string `env:"MODEL_TIER_LOW" envDefault:""`
 	ScopeEnforcementOn bool   `env:"SCOPE_ENFORCEMENT_ENABLED" envDefault:"false"`
+	JSBrowserEnabled   bool   `env:"JS_BROWSER_ENABLED" envDefault:"false"`
+	JSBrowserExecPath  string `env:"JS_BROWSER_EXEC_PATH"`
 
 	// === Scope/RoE provisioning (interim, env-based; pkg/scope) ===
 	// Comma-separated lists. Enforcement on + no valid RoE = target-touching

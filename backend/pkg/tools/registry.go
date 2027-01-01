@@ -56,6 +56,7 @@ const (
 	GetPlaybookToolName        = "get_playbook"
 	TerminalSessionToolName    = "terminal_session"
 	HTTPBrowserToolName        = "http_browser"
+	JSBrowserToolName          = "js_browser"
 	ExploitGateToolName        = "exploit_gate"
 )
 
@@ -149,6 +150,7 @@ var toolsTypeMapping = map[string]ToolType{
 	GetPlaybookToolName:        EnvironmentToolType,
 	TerminalSessionToolName:    EnvironmentToolType,
 	HTTPBrowserToolName:        SearchNetworkToolType,
+	JSBrowserToolName:          SearchNetworkToolType,
 	ExploitGateToolName:        EnvironmentToolType,
 }
 
@@ -488,6 +490,12 @@ var registryDefinitions = map[string]llms.FunctionDefinition{
 		Description: "HTTP-level browser with a persistent cookie session: navigate, click links, fill and submit forms (login flows), wait for text, snapshot page as text. " +
 			"Every request and redirect is scope-checked; cookies are never shown. No JavaScript execution.",
 		Parameters: reflector.Reflect(&HTTPBrowserAction{}),
+	},
+	JSBrowserToolName: {
+		Name: JSBrowserToolName,
+		Description: "JavaScript-capable headless Chrome browser for JS-heavy pages: navigate, click/type/submit by CSS selector, wait for text, snapshot, screenshot. " +
+			"Every navigation and observed request is scope-checked; cookies are never shown; there is no JavaScript evaluation action.",
+		Parameters: reflector.Reflect(&JSBrowserAction{}),
 	},
 	ExploitGateToolName: {
 		Name: ExploitGateToolName,

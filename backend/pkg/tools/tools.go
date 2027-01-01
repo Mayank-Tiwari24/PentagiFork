@@ -23,6 +23,7 @@ import (
 	"pentagi/pkg/graph/model"
 	"pentagi/pkg/graphiti"
 	"pentagi/pkg/httpbrowser"
+	"pentagi/pkg/jsbrowser"
 	"pentagi/pkg/providers/embeddings"
 	"pentagi/pkg/schema"
 	termsession "pentagi/pkg/terminal"
@@ -198,6 +199,10 @@ type flowToolsExecutor struct {
 
 	// httpBrowser holds the authenticated HTTP session for this flow.
 	httpBrowser *httpbrowser.Browser
+
+	// jsBrowser holds the headless Chrome session for this flow, when
+	// JS_BROWSER_ENABLED is on.
+	jsBrowser *jsbrowser.Browser
 }
 
 type ContextToolsExecutor interface {
@@ -1420,6 +1425,16 @@ func (fte *flowToolsExecutor) GetPentesterExecutor(cfg PentesterExecutorConfig) 
 	}
 	ce.definitions = append(ce.definitions, registryDefinitions[HTTPBrowserToolName])
 	ce.handlers[HTTPBrowserToolName] = (&httpBrowserTool{browser: fte.httpBrowser}).Handle
+
+	if fte.cfg.JSBrowserEnabled {
+		if fte.jsBrowser == nil {
+			check := fte.scopeGate.checkHostPort()
+			fte.jsBrowser = jsbrowser.New(
+				jsbrowser.NewChromeDriver(fte.cfg.JSBrowserExecPath, check), check)
+		}
+		ce.definitions = append(ce.definitions, registryDefinitions[JSBrowserToolName])
+		ce.handlers[JSBrowserToolName] = (&jsBrowserTool{browser: fte.jsBrowser}).Handle
+	}
 
 	browser := NewBrowserTool(
 		fte.flowID,
