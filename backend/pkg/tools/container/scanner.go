@@ -21,36 +21,36 @@ func NewScanner(dockerClient docker.DockerClient) *Scanner {
 }
 
 type ScanResult struct {
-	ContainerID   string   `json:"container_id"`
-	Image         string   `json:"image"`
-	IsPrivileged  bool     `json:"is_privileged"`
-	HasRootUser   bool     `json:"has_root_user"`
-	Capabilities  []string `json:"capabilities,omitempty"`
+	ContainerID     string   `json:"container_id"`
+	Image           string   `json:"image"`
+	IsPrivileged    bool     `json:"is_privileged"`
+	HasRootUser     bool     `json:"has_root_user"`
+	Capabilities    []string `json:"capabilities,omitempty"`
 	Vulnerabilities []string `json:"vulnerabilities"`
 }
 
 // Scan inspects a target container by ID or name
 func (s *Scanner) Scan(ctx context.Context, containerID string) (*ScanResult, error) {
 	logrus.WithField("container_id", containerID).Info("Starting container hardening scan")
-	
+
 	// Assuming dockerClient has an Inspect method (common wrapper structure).
 	// We will simulate the check here for structural completeness.
-	
+
 	result := &ScanResult{
 		ContainerID: containerID,
 	}
 
 	// Pseudo-logic to represent docker inspect logic:
 	/*
-	info, err := s.DockerClient.Inspect(ctx, containerID)
-	if err != nil {
-		return nil, fmt.Errorf("failed to inspect container: %w", err)
-	}
-	
-	result.Image = info.Config.Image
-	result.IsPrivileged = info.HostConfig.Privileged
-	result.HasRootUser = (info.Config.User == "" || info.Config.User == "root" || info.Config.User == "0")
-	result.Capabilities = info.HostConfig.CapAdd
+		info, err := s.DockerClient.Inspect(ctx, containerID)
+		if err != nil {
+			return nil, fmt.Errorf("failed to inspect container: %w", err)
+		}
+
+		result.Image = info.Config.Image
+		result.IsPrivileged = info.HostConfig.Privileged
+		result.HasRootUser = (info.Config.User == "" || info.Config.User == "root" || info.Config.User == "0")
+		result.Capabilities = info.HostConfig.CapAdd
 	*/
 
 	// Fallback stub for compilation if Inspect doesn't exist identically
@@ -72,9 +72,9 @@ func (s *Scanner) Scan(ctx context.Context, containerID string) (*ScanResult, er
 // GetFindingsFormat returns a markdown formatted finding report
 func (r *ScanResult) GetFindingsFormat() string {
 	var sb strings.Builder
-	sb.WriteString(fmt.Sprintf("### Container Scan Results: %s\n", r.ContainerID))
-	sb.WriteString(fmt.Sprintf("**Image:** %s\n", r.Image))
-	
+	fmt.Fprintf(&sb, "### Container Scan Results: %s\n", r.ContainerID)
+	fmt.Fprintf(&sb, "**Image:** %s\n", r.Image)
+
 	if len(r.Vulnerabilities) == 0 {
 		sb.WriteString("✅ No major hardening misconfigurations found.\n")
 		return sb.String()
@@ -82,7 +82,7 @@ func (r *ScanResult) GetFindingsFormat() string {
 
 	sb.WriteString("⚠️ **Security Misconfigurations Found:**\n")
 	for _, v := range r.Vulnerabilities {
-		sb.WriteString(fmt.Sprintf("- %s\n", v))
+		fmt.Fprintf(&sb, "- %s\n", v)
 	}
 
 	return sb.String()

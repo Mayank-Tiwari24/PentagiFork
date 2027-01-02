@@ -45,10 +45,10 @@ const (
 
 // WebhookPayload is the JSON structure sent to webhook endpoints.
 type WebhookPayload struct {
-	ID        string    `json:"id"`         // Unique delivery ID
-	Event     EventType `json:"event"`      // Event type
-	Timestamp time.Time `json:"timestamp"`  // When the event occurred
-	Data      any       `json:"data"`       // Event-specific data
+	ID        string    `json:"id"`        // Unique delivery ID
+	Event     EventType `json:"event"`     // Event type
+	Timestamp time.Time `json:"timestamp"` // When the event occurred
+	Data      any       `json:"data"`      // Event-specific data
 }
 
 // FlowCompletedData is sent with EventFlowCompleted.
@@ -67,7 +67,7 @@ type VulnerabilityFoundData struct {
 	TaskID      *int64  `json:"task_id,omitempty"`
 	Title       string  `json:"title"`
 	Description string  `json:"description"`
-	Severity    string  `json:"severity"`  // critical, high, medium, low, info
+	Severity    string  `json:"severity"` // critical, high, medium, low, info
 	CVE         string  `json:"cve,omitempty"`
 	CVSS        float64 `json:"cvss,omitempty"`
 	TechniqueID string  `json:"technique_id,omitempty"` // MITRE ATT&CK
@@ -105,10 +105,10 @@ type deliveryJob struct {
 }
 
 const (
-	maxDeliveryQueue  = 1000
-	deliveryTimeout   = 10 * time.Second
-	maxRetries        = 3
-	retryBackoff      = 2 * time.Second
+	maxDeliveryQueue = 1000
+	deliveryTimeout  = 10 * time.Second
+	maxRetries       = 3
+	retryBackoff     = 2 * time.Second
 )
 
 // NewDispatcher creates a webhook dispatcher with async delivery.
@@ -230,7 +230,10 @@ func (d *Dispatcher) deliver(job deliveryJob) {
 			continue
 		}
 
-		io.Copy(io.Discard, resp.Body)
+		if _, err := io.Copy(io.Discard, resp.Body); err != nil {
+			d.logger.WithError(err).WithField("webhook_id", job.sub.ID).
+				Debug("failed to drain webhook response body")
+		}
 		resp.Body.Close()
 
 		if resp.StatusCode >= 200 && resp.StatusCode < 300 {

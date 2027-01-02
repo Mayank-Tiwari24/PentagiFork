@@ -30,9 +30,9 @@ import (
 // ============================================================================
 
 const (
-	crtshURL     = "https://crt.sh"
-	rdapURL      = "https://rdap.org"
-	dnsTimeout   = 15 * time.Second
+	crtshURL   = "https://crt.sh"
+	rdapURL    = "https://rdap.org"
+	dnsTimeout = 15 * time.Second
 )
 
 // DNSTool provides DNS enumeration capabilities.
@@ -128,7 +128,7 @@ func (d *DNSTool) lookupRecords(ctx context.Context, domain, recordTypes string)
 
 	types := strings.Split(strings.ToUpper(recordTypes), ",")
 	var sb strings.Builder
-	sb.WriteString(fmt.Sprintf("=== DNS Records for %s ===\n\n", domain))
+	fmt.Fprintf(&sb, "=== DNS Records for %s ===\n\n", domain)
 
 	for _, rt := range types {
 		rt = strings.TrimSpace(rt)
@@ -139,7 +139,7 @@ func (d *DNSTool) lookupRecords(ctx context.Context, domain, recordTypes string)
 				sb.WriteString("A Records:\n")
 				for _, ip := range ips {
 					if net.ParseIP(ip).To4() != nil { // IPv4 only for A records
-						sb.WriteString(fmt.Sprintf("  %s\n", ip))
+						fmt.Fprintf(&sb, "  %s\n", ip)
 					}
 				}
 			}
@@ -156,7 +156,7 @@ func (d *DNSTool) lookupRecords(ctx context.Context, domain, recordTypes string)
 				if len(ipv6) > 0 {
 					sb.WriteString("AAAA Records:\n")
 					for _, ip := range ipv6 {
-						sb.WriteString(fmt.Sprintf("  %s\n", ip))
+						fmt.Fprintf(&sb, "  %s\n", ip)
 					}
 				}
 			}
@@ -166,7 +166,7 @@ func (d *DNSTool) lookupRecords(ctx context.Context, domain, recordTypes string)
 			if err == nil && len(mxs) > 0 {
 				sb.WriteString("MX Records:\n")
 				for _, mx := range mxs {
-					sb.WriteString(fmt.Sprintf("  %d %s\n", mx.Pref, mx.Host))
+					fmt.Fprintf(&sb, "  %d %s\n", mx.Pref, mx.Host)
 				}
 			}
 
@@ -175,7 +175,7 @@ func (d *DNSTool) lookupRecords(ctx context.Context, domain, recordTypes string)
 			if err == nil && len(nss) > 0 {
 				sb.WriteString("NS Records:\n")
 				for _, ns := range nss {
-					sb.WriteString(fmt.Sprintf("  %s\n", ns.Host))
+					fmt.Fprintf(&sb, "  %s\n", ns.Host)
 				}
 			}
 
@@ -187,14 +187,14 @@ func (d *DNSTool) lookupRecords(ctx context.Context, domain, recordTypes string)
 					if len(txt) > 200 {
 						txt = txt[:200] + "..."
 					}
-					sb.WriteString(fmt.Sprintf("  \"%s\"\n", txt))
+					fmt.Fprintf(&sb, "  \"%s\"\n", txt)
 				}
 			}
 
 		case "CNAME":
 			cname, err := d.resolver.LookupCNAME(ctx, domain)
 			if err == nil && cname != "" && cname != domain+"." {
-				sb.WriteString(fmt.Sprintf("CNAME: %s\n", cname))
+				fmt.Fprintf(&sb, "CNAME: %s\n", cname)
 			}
 		}
 	}
@@ -231,7 +231,7 @@ func (d *DNSTool) discoverSubdomains(ctx context.Context, domain string) (string
 	}
 
 	var entries []struct {
-		NameValue string `json:"name_value"`
+		NameValue  string `json:"name_value"`
 		IssuerName string `json:"issuer_name"`
 		NotBefore  string `json:"not_before"`
 	}
@@ -254,15 +254,15 @@ func (d *DNSTool) discoverSubdomains(ctx context.Context, domain string) (string
 	}
 
 	var sb strings.Builder
-	sb.WriteString(fmt.Sprintf("=== Subdomains for %s (via Certificate Transparency) ===\n", domain))
-	sb.WriteString(fmt.Sprintf("Found %d unique subdomains:\n\n", len(subdomains)))
+	fmt.Fprintf(&sb, "=== Subdomains for %s (via Certificate Transparency) ===\n", domain)
+	fmt.Fprintf(&sb, "Found %d unique subdomains:\n\n", len(subdomains))
 
 	for i, sub := range subdomains {
 		if i >= 100 {
-			sb.WriteString(fmt.Sprintf("\n... and %d more (truncated)\n", len(subdomains)-100))
+			fmt.Fprintf(&sb, "\n... and %d more (truncated)\n", len(subdomains)-100)
 			break
 		}
-		sb.WriteString(fmt.Sprintf("  %s\n", sub))
+		fmt.Fprintf(&sb, "  %s\n", sub)
 	}
 
 	return sb.String(), nil
@@ -276,9 +276,9 @@ func (d *DNSTool) reverseLookup(ctx context.Context, ip string) (string, error) 
 	}
 
 	var sb strings.Builder
-	sb.WriteString(fmt.Sprintf("Reverse DNS for %s:\n", ip))
+	fmt.Fprintf(&sb, "Reverse DNS for %s:\n", ip)
 	for _, name := range names {
-		sb.WriteString(fmt.Sprintf("  %s\n", name))
+		fmt.Fprintf(&sb, "  %s\n", name)
 	}
 	return sb.String(), nil
 }
@@ -318,10 +318,10 @@ func (d *DNSTool) rdapLookup(ctx context.Context, domain string) (string, error)
 
 func (d *DNSTool) formatRDAP(domain string, data map[string]any) string {
 	var sb strings.Builder
-	sb.WriteString(fmt.Sprintf("=== RDAP Info for %s ===\n\n", domain))
+	fmt.Fprintf(&sb, "=== RDAP Info for %s ===\n\n", domain)
 
 	if name, ok := data["name"].(string); ok {
-		sb.WriteString(fmt.Sprintf("Domain: %s\n", name))
+		fmt.Fprintf(&sb, "Domain: %s\n", name)
 	}
 
 	if status, ok := data["status"].([]any); ok {
@@ -329,7 +329,7 @@ func (d *DNSTool) formatRDAP(domain string, data map[string]any) string {
 		for _, s := range status {
 			strs = append(strs, fmt.Sprintf("%v", s))
 		}
-		sb.WriteString(fmt.Sprintf("Status: %s\n", strings.Join(strs, ", ")))
+		fmt.Fprintf(&sb, "Status: %s\n", strings.Join(strs, ", "))
 	}
 
 	// Nameservers
@@ -338,7 +338,7 @@ func (d *DNSTool) formatRDAP(domain string, data map[string]any) string {
 		for _, ns := range nameservers {
 			if nsMap, ok := ns.(map[string]any); ok {
 				if host, ok := nsMap["ldhName"].(string); ok {
-					sb.WriteString(fmt.Sprintf("  %s\n", host))
+					fmt.Fprintf(&sb, "  %s\n", host)
 				}
 			}
 		}
@@ -351,7 +351,7 @@ func (d *DNSTool) formatRDAP(domain string, data map[string]any) string {
 			if ev, ok := e.(map[string]any); ok {
 				action, _ := ev["eventAction"].(string)
 				date, _ := ev["eventDate"].(string)
-				sb.WriteString(fmt.Sprintf("  %s: %s\n", action, date))
+				fmt.Fprintf(&sb, "  %s: %s\n", action, date)
 			}
 		}
 	}
@@ -366,7 +366,7 @@ func (d *DNSTool) formatRDAP(domain string, data map[string]any) string {
 						roleStrs = append(roleStrs, fmt.Sprintf("%v", r))
 					}
 
-					sb.WriteString(fmt.Sprintf("\n%s:\n", strings.Join(roleStrs, ", ")))
+					fmt.Fprintf(&sb, "\n%s:\n", strings.Join(roleStrs, ", "))
 
 					if vcard, ok := entity["vcardArray"].([]any); ok && len(vcard) > 1 {
 						if entries, ok := vcard[1].([]any); ok {
@@ -375,7 +375,7 @@ func (d *DNSTool) formatRDAP(domain string, data map[string]any) string {
 									prop, _ := arr[0].(string)
 									val := fmt.Sprintf("%v", arr[3])
 									if prop == "fn" || prop == "org" || prop == "email" {
-										sb.WriteString(fmt.Sprintf("  %s: %s\n", prop, val))
+										fmt.Fprintf(&sb, "  %s: %s\n", prop, val)
 									}
 								}
 							}

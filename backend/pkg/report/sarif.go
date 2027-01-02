@@ -51,25 +51,25 @@ type SARIFTool struct {
 
 // SARIFDriver is the primary tool component.
 type SARIFDriver struct {
-	Name            string               `json:"name"`
-	Organization    string               `json:"organization,omitempty"`
-	Version         string               `json:"version,omitempty"`
-	InformationURI  string               `json:"informationUri,omitempty"`
-	Rules           []SARIFReportingDesc `json:"rules,omitempty"`
-	SupportedTaxonomies []SARIFTaxonomyRef `json:"supportedTaxonomies,omitempty"`
+	Name                string               `json:"name"`
+	Organization        string               `json:"organization,omitempty"`
+	Version             string               `json:"version,omitempty"`
+	InformationURI      string               `json:"informationUri,omitempty"`
+	Rules               []SARIFReportingDesc `json:"rules,omitempty"`
+	SupportedTaxonomies []SARIFTaxonomyRef   `json:"supportedTaxonomies,omitempty"`
 }
 
 // SARIFReportingDesc describes a rule (vulnerability type).
 type SARIFReportingDesc struct {
-	ID               string               `json:"id"`
-	Name             string               `json:"name,omitempty"`
-	ShortDescription SARIFMessage         `json:"shortDescription,omitempty"`
-	FullDescription  SARIFMessage         `json:"fullDescription,omitempty"`
-	HelpURI          string               `json:"helpUri,omitempty"`
-	Help             *SARIFMessage        `json:"help,omitempty"`
+	ID               string                `json:"id"`
+	Name             string                `json:"name,omitempty"`
+	ShortDescription SARIFMessage          `json:"shortDescription,omitempty"`
+	FullDescription  SARIFMessage          `json:"fullDescription,omitempty"`
+	HelpURI          string                `json:"helpUri,omitempty"`
+	Help             *SARIFMessage         `json:"help,omitempty"`
 	DefaultConfig    *SARIFReportingConfig `json:"defaultConfiguration,omitempty"`
-	Properties       map[string]any       `json:"properties,omitempty"`
-	Relationships    []SARIFRelationship  `json:"relationships,omitempty"`
+	Properties       map[string]any        `json:"properties,omitempty"`
+	Relationships    []SARIFRelationship   `json:"relationships,omitempty"`
 }
 
 // SARIFReportingConfig sets the default severity level for a rule.
@@ -79,13 +79,13 @@ type SARIFReportingConfig struct {
 
 // SARIFResult is a single finding.
 type SARIFResult struct {
-	RuleID    string            `json:"ruleId"`
-	RuleIndex int               `json:"ruleIndex,omitempty"`
-	Level     string            `json:"level"`   // error, warning, note, none
-	Message   SARIFMessage      `json:"message"`
-	Locations []SARIFLocation   `json:"locations,omitempty"`
-	Fixes     []SARIFFix        `json:"fixes,omitempty"`
-	Properties map[string]any   `json:"properties,omitempty"`
+	RuleID     string          `json:"ruleId"`
+	RuleIndex  int             `json:"ruleIndex,omitempty"`
+	Level      string          `json:"level"` // error, warning, note, none
+	Message    SARIFMessage    `json:"message"`
+	Locations  []SARIFLocation `json:"locations,omitempty"`
+	Fixes      []SARIFFix      `json:"fixes,omitempty"`
+	Properties map[string]any  `json:"properties,omitempty"`
 }
 
 // SARIFMessage is a human-readable message.
@@ -135,20 +135,20 @@ type SARIFFix struct {
 
 // SARIFInvocation records metadata about the analysis run.
 type SARIFInvocation struct {
-	ExecutionSuccessful bool       `json:"executionSuccessful"`
-	StartTimeUTC        string     `json:"startTimeUtc,omitempty"`
-	EndTimeUTC          string     `json:"endTimeUtc,omitempty"`
+	ExecutionSuccessful bool           `json:"executionSuccessful"`
+	StartTimeUTC        string         `json:"startTimeUtc,omitempty"`
+	EndTimeUTC          string         `json:"endTimeUtc,omitempty"`
 	Properties          map[string]any `json:"properties,omitempty"`
 }
 
 // SARIFTaxonomy represents an external classification system (e.g., MITRE ATT&CK).
 type SARIFTaxonomy struct {
-	Name         string               `json:"name"`
-	Version      string               `json:"version,omitempty"`
-	Organization string               `json:"organization,omitempty"`
-	ShortDescription SARIFMessage     `json:"shortDescription,omitempty"`
-	Taxa         []SARIFReportingDesc `json:"taxa,omitempty"`
-	GUID         string               `json:"guid,omitempty"`
+	Name             string               `json:"name"`
+	Version          string               `json:"version,omitempty"`
+	Organization     string               `json:"organization,omitempty"`
+	ShortDescription SARIFMessage         `json:"shortDescription,omitempty"`
+	Taxa             []SARIFReportingDesc `json:"taxa,omitempty"`
+	GUID             string               `json:"guid,omitempty"`
 }
 
 // SARIFTaxonomyRef references a taxonomy.
@@ -165,7 +165,7 @@ type SARIFRelationship struct {
 
 // SARIFRelTarget identifies the target of a relationship.
 type SARIFRelTarget struct {
-	ID            string `json:"id"`
+	ID            string                `json:"id"`
 	ToolComponent SARIFToolComponentRef `json:"toolComponent"`
 }
 
@@ -187,28 +187,28 @@ type Finding struct {
 	Description string `json:"description"`
 
 	// Classification
-	Severity    string   `json:"severity"`     // critical, high, medium, low, info
-	CVE         string   `json:"cve,omitempty"`
-	CVSS        float64  `json:"cvss,omitempty"`
-	CWE         string   `json:"cwe,omitempty"` // e.g., "CWE-89"
+	Severity string  `json:"severity"` // critical, high, medium, low, info
+	CVE      string  `json:"cve,omitempty"`
+	CVSS     float64 `json:"cvss,omitempty"`
+	CWE      string  `json:"cwe,omitempty"` // e.g., "CWE-89"
 
 	// Location
-	Target      string   `json:"target"`       // URL, IP, hostname
-	Endpoint    string   `json:"endpoint,omitempty"` // specific path/port
-	Service     string   `json:"service,omitempty"`  // e.g., "http", "ssh"
+	Target   string `json:"target"`             // URL, IP, hostname
+	Endpoint string `json:"endpoint,omitempty"` // specific path/port
+	Service  string `json:"service,omitempty"`  // e.g., "http", "ssh"
 
 	// Evidence
 	Evidence    string   `json:"evidence,omitempty"`
-	Steps       []string `json:"steps,omitempty"`      // Reproduction steps
+	Steps       []string `json:"steps,omitempty"`       // Reproduction steps
 	Remediation string   `json:"remediation,omitempty"` // Fix recommendation
 
 	// MITRE ATT&CK
 	ATTACKTechniques []string `json:"attack_techniques,omitempty"`
 
 	// Metadata
-	FlowID    int64     `json:"flow_id"`
-	TaskID    *int64    `json:"task_id,omitempty"`
-	FoundAt   time.Time `json:"found_at"`
+	FlowID  int64     `json:"flow_id"`
+	TaskID  *int64    `json:"task_id,omitempty"`
+	FoundAt time.Time `json:"found_at"`
 }
 
 // ============================================================================
@@ -297,13 +297,13 @@ func (g *Generator) GenerateSARIF(findings []Finding, startTime, endTime time.Ti
 			RuleIndex: ruleIdx,
 			Level:     severityToSARIFLevel(f.Severity),
 			Message: SARIFMessage{
-				Text: f.Description,
+				Text:     f.Description,
 				Markdown: g.buildResultMarkdown(f),
 			},
 			Properties: map[string]any{
-				"flow_id":    f.FlowID,
-				"found_at":   f.FoundAt.Format(time.RFC3339),
-				"severity":   f.Severity,
+				"flow_id":  f.FlowID,
+				"found_at": f.FoundAt.Format(time.RFC3339),
+				"severity": f.Severity,
 			},
 		}
 
@@ -371,7 +371,7 @@ func (g *Generator) GenerateSARIF(findings []Finding, startTime, endTime time.Ti
 						StartTimeUTC:        startTime.UTC().Format(time.RFC3339),
 						EndTimeUTC:          endTime.UTC().Format(time.RFC3339),
 						Properties: map[string]any{
-							"findings_count": len(findings),
+							"findings_count":   len(findings),
 							"duration_seconds": endTime.Sub(startTime).Seconds(),
 						},
 					},
@@ -400,19 +400,19 @@ func (g *Generator) buildRuleID(f Finding) string {
 func (g *Generator) buildResultMarkdown(f Finding) string {
 	var sb strings.Builder
 
-	sb.WriteString(fmt.Sprintf("## %s\n\n", f.Title))
-	sb.WriteString(fmt.Sprintf("**Severity:** %s", strings.ToUpper(f.Severity)))
+	fmt.Fprintf(&sb, "## %s\n\n", f.Title)
+	fmt.Fprintf(&sb, "**Severity:** %s", strings.ToUpper(f.Severity))
 	if f.CVSS > 0 {
-		sb.WriteString(fmt.Sprintf(" (CVSS: %.1f)", f.CVSS))
+		fmt.Fprintf(&sb, " (CVSS: %.1f)", f.CVSS)
 	}
 	sb.WriteString("\n\n")
 
 	if f.Target != "" {
-		sb.WriteString(fmt.Sprintf("**Target:** `%s`\n\n", f.Target))
+		fmt.Fprintf(&sb, "**Target:** `%s`\n\n", f.Target)
 	}
 
 	if f.CVE != "" {
-		sb.WriteString(fmt.Sprintf("**CVE:** [%s](https://nvd.nist.gov/vuln/detail/%s)\n\n", f.CVE, f.CVE))
+		fmt.Fprintf(&sb, "**CVE:** [%s](https://nvd.nist.gov/vuln/detail/%s)\n\n", f.CVE, f.CVE)
 	}
 
 	sb.WriteString(f.Description)
@@ -428,7 +428,7 @@ func (g *Generator) buildResultMarkdown(f Finding) string {
 	if len(f.Steps) > 0 {
 		sb.WriteString("### Reproduction Steps\n\n")
 		for i, step := range f.Steps {
-			sb.WriteString(fmt.Sprintf("%d. %s\n", i+1, step))
+			fmt.Fprintf(&sb, "%d. %s\n", i+1, step)
 		}
 		sb.WriteString("\n")
 	}

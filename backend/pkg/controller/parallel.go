@@ -52,11 +52,10 @@ type SubtaskExecution struct {
 
 // ParallelExecutor manages concurrent subtask execution within a task.
 type ParallelExecutor struct {
-	taskID    int64
-	flowID    int64
+	taskID     int64
+	flowID     int64
 	maxWorkers int
-	logger    *logrus.Entry
-	mu        sync.Mutex
+	logger     *logrus.Entry
 }
 
 // NewParallelExecutor creates an executor that runs subtask groups concurrently.
@@ -188,9 +187,9 @@ func (pe *ParallelExecutor) ExecuteGroups(
 		}
 
 		pe.logger.WithFields(logrus.Fields{
-			"group":          group.GroupIndex,
-			"subtask_count":  len(group.Subtasks),
-			"max_workers":    pe.maxWorkers,
+			"group":         group.GroupIndex,
+			"subtask_count": len(group.Subtasks),
+			"max_workers":   pe.maxWorkers,
 		}).Info("executing subtask group")
 
 		if err := pe.executeGroup(ctx, group, executeFunc); err != nil {
@@ -223,11 +222,11 @@ func (pe *ParallelExecutor) executeGroup(
 	sem := make(chan struct{}, pe.maxWorkers)
 
 	var (
-		wg         sync.WaitGroup
-		errOnce    sync.Once
-		firstErr   error
+		wg          sync.WaitGroup
+		errOnce     sync.Once
+		firstErr    error
 		failedCount int
-		mu         sync.Mutex
+		mu          sync.Mutex
 	)
 
 	groupCtx, groupCancel := context.WithCancel(ctx)
@@ -304,13 +303,13 @@ func (pe *ParallelExecutor) executeGroup(
 
 // GroupExecutionStats tracks performance metrics for parallel execution.
 type GroupExecutionStats struct {
-	GroupIndex      int            `json:"group_index"`
-	SubtaskCount    int            `json:"subtask_count"`
-	SuccessCount    int            `json:"success_count"`
-	FailedCount     int            `json:"failed_count"`
-	TotalDuration   time.Duration  `json:"total_duration"`
-	MaxDuration     time.Duration  `json:"max_duration"`     // Slowest subtask
-	Speedup         float64        `json:"speedup"`          // Sequential time / parallel time
+	GroupIndex    int           `json:"group_index"`
+	SubtaskCount  int           `json:"subtask_count"`
+	SuccessCount  int           `json:"success_count"`
+	FailedCount   int           `json:"failed_count"`
+	TotalDuration time.Duration `json:"total_duration"`
+	MaxDuration   time.Duration `json:"max_duration"` // Slowest subtask
+	Speedup       float64       `json:"speedup"`      // Sequential time / parallel time
 }
 
 // CalculateSpeedup computes how much faster parallel execution was vs sequential.

@@ -175,9 +175,9 @@ func (c *CVETool) searchCVEs(ctx context.Context, keyword, severity string, maxR
 
 // NVDResponse is the top-level NVD API response.
 type NVDResponse struct {
-	ResultsPerPage  int             `json:"resultsPerPage"`
-	StartIndex      int             `json:"startIndex"`
-	TotalResults    int             `json:"totalResults"`
+	ResultsPerPage  int              `json:"resultsPerPage"`
+	StartIndex      int              `json:"startIndex"`
+	TotalResults    int              `json:"totalResults"`
 	Vulnerabilities []NVDVulnWrapper `json:"vulnerabilities"`
 }
 
@@ -188,15 +188,15 @@ type NVDVulnWrapper struct {
 
 // NVDCve represents a CVE entry from NVD.
 type NVDCve struct {
-	ID               string           `json:"id"`
-	Published        string           `json:"published"`
-	LastModified     string           `json:"lastModified"`
-	VulnStatus       string           `json:"vulnStatus"`
-	Descriptions     []NVDDescription `json:"descriptions"`
-	Metrics          NVDMetrics       `json:"metrics"`
-	References       []NVDReference   `json:"references"`
-	Weaknesses       []NVDWeakness    `json:"weaknesses"`
-	Configurations   []NVDConfig      `json:"configurations"`
+	ID             string           `json:"id"`
+	Published      string           `json:"published"`
+	LastModified   string           `json:"lastModified"`
+	VulnStatus     string           `json:"vulnStatus"`
+	Descriptions   []NVDDescription `json:"descriptions"`
+	Metrics        NVDMetrics       `json:"metrics"`
+	References     []NVDReference   `json:"references"`
+	Weaknesses     []NVDWeakness    `json:"weaknesses"`
+	Configurations []NVDConfig      `json:"configurations"`
 }
 
 // NVDDescription is a multilingual description.
@@ -303,14 +303,14 @@ func (c *CVETool) doRequest(ctx context.Context, endpoint string) ([]byte, error
 func (c *CVETool) formatCVEDetail(cve NVDCve) string {
 	var sb strings.Builder
 
-	sb.WriteString(fmt.Sprintf("=== %s ===\n", cve.ID))
-	sb.WriteString(fmt.Sprintf("Status: %s\n", cve.VulnStatus))
-	sb.WriteString(fmt.Sprintf("Published: %s\n", cve.Published))
+	fmt.Fprintf(&sb, "=== %s ===\n", cve.ID)
+	fmt.Fprintf(&sb, "Status: %s\n", cve.VulnStatus)
+	fmt.Fprintf(&sb, "Published: %s\n", cve.Published)
 
 	// Description
 	for _, desc := range cve.Descriptions {
 		if desc.Lang == "en" {
-			sb.WriteString(fmt.Sprintf("\nDescription:\n%s\n", desc.Value))
+			fmt.Fprintf(&sb, "\nDescription:\n%s\n", desc.Value)
 			break
 		}
 	}
@@ -318,18 +318,18 @@ func (c *CVETool) formatCVEDetail(cve NVDCve) string {
 	// CVSS Scores
 	if len(cve.Metrics.CvssMetricV31) > 0 {
 		m := cve.Metrics.CvssMetricV31[0]
-		sb.WriteString(fmt.Sprintf("\nCVSS v3.1: %.1f (%s)\n", m.CvssData.BaseScore, m.CvssData.BaseSeverity))
-		sb.WriteString(fmt.Sprintf("Vector: %s\n", m.CvssData.VectorString))
+		fmt.Fprintf(&sb, "\nCVSS v3.1: %.1f (%s)\n", m.CvssData.BaseScore, m.CvssData.BaseSeverity)
+		fmt.Fprintf(&sb, "Vector: %s\n", m.CvssData.VectorString)
 	} else if len(cve.Metrics.CvssMetricV2) > 0 {
 		m := cve.Metrics.CvssMetricV2[0]
-		sb.WriteString(fmt.Sprintf("\nCVSS v2.0: %.1f\n", m.CvssData.BaseScore))
+		fmt.Fprintf(&sb, "\nCVSS v2.0: %.1f\n", m.CvssData.BaseScore)
 	}
 
 	// CWE
 	for _, w := range cve.Weaknesses {
 		for _, d := range w.Description {
 			if d.Lang == "en" {
-				sb.WriteString(fmt.Sprintf("CWE: %s\n", d.Value))
+				fmt.Fprintf(&sb, "CWE: %s\n", d.Value)
 			}
 		}
 	}
@@ -339,7 +339,7 @@ func (c *CVETool) formatCVEDetail(cve NVDCve) string {
 		for _, node := range config.Nodes {
 			for _, match := range node.CpeMatch {
 				if match.Vulnerable {
-					sb.WriteString(fmt.Sprintf("Affected: %s\n", match.Criteria))
+					fmt.Fprintf(&sb, "Affected: %s\n", match.Criteria)
 				}
 			}
 		}
@@ -350,14 +350,14 @@ func (c *CVETool) formatCVEDetail(cve NVDCve) string {
 		sb.WriteString("\nReferences:\n")
 		for i, ref := range cve.References {
 			if i >= 5 {
-				sb.WriteString(fmt.Sprintf("  ... and %d more\n", len(cve.References)-5))
+				fmt.Fprintf(&sb, "  ... and %d more\n", len(cve.References)-5)
 				break
 			}
 			tags := ""
 			if len(ref.Tags) > 0 {
 				tags = fmt.Sprintf(" [%s]", strings.Join(ref.Tags, ", "))
 			}
-			sb.WriteString(fmt.Sprintf("  - %s%s\n", ref.URL, tags))
+			fmt.Fprintf(&sb, "  - %s%s\n", ref.URL, tags)
 		}
 	}
 
@@ -367,8 +367,8 @@ func (c *CVETool) formatCVEDetail(cve NVDCve) string {
 func (c *CVETool) formatSearchResults(response NVDResponse, keyword string) string {
 	var sb strings.Builder
 
-	sb.WriteString(fmt.Sprintf("CVE Search Results for '%s' (showing %d of %d):\n\n",
-		keyword, len(response.Vulnerabilities), response.TotalResults))
+	fmt.Fprintf(&sb, "CVE Search Results for '%s' (showing %d of %d):\n\n",
+		keyword, len(response.Vulnerabilities), response.TotalResults)
 
 	for i, vuln := range response.Vulnerabilities {
 		cve := vuln.CVE
@@ -394,8 +394,8 @@ func (c *CVETool) formatSearchResults(response NVDResponse, keyword string) stri
 			}
 		}
 
-		sb.WriteString(fmt.Sprintf("[%d] %s — CVSS: %.1f (%s)\n", i+1, cve.ID, score, severity))
-		sb.WriteString(fmt.Sprintf("    %s\n\n", desc))
+		fmt.Fprintf(&sb, "[%d] %s — CVSS: %.1f (%s)\n", i+1, cve.ID, score, severity)
+		fmt.Fprintf(&sb, "    %s\n\n", desc)
 	}
 
 	return sb.String()
