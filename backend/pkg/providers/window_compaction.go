@@ -31,13 +31,14 @@ func compactChainForWindow(
 	// chains grow massive before the first compaction fires, causing quadratic
 	// token burn across turns.
 	// Capping the effective window at 32,768 tokens ensures compaction triggers
-	// when history exceeds ~16K tokens, keeping context lean while retaining the
-	// full system prompt (~6-8K), goal, recent turns, and summarized history.
+	// once history outgrows that ceiling (less the answer room ChainFitsWindow
+	// reserves), keeping context lean while retaining the full system prompt
+	// (~6-8K), goal, recent turns, and summarized history. A chain that still
+	// fits the effective window is sent as it is.
 	const maxCompactionCeilingTokens = 32768
 	effectiveWindow := min(*window, maxCompactionCeilingTokens)
 
-	earlyThreshold := effectiveWindow * 50 / 100
-	if provider.ChainFitsWindow(chain, schemas, earlyThreshold) {
+	if provider.ChainFitsWindow(chain, schemas, effectiveWindow) {
 		return chain, false
 	}
 

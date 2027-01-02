@@ -70,7 +70,7 @@ func NewGuideTool(
 
 func (g *guide) Handle(ctx context.Context, name string, args json.RawMessage) (string, error) {
 	if !g.IsAvailable() {
-		return "", ToolCrash(fmt.Errorf("guide tool is not available: store not initialized"))
+		return "", ToolCrash(fmt.Errorf("guide is not available"))
 	}
 
 	ctx, observation := obs.Observer.NewObservation(ctx)

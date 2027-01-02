@@ -73,7 +73,7 @@ func NewCodeTool(
 
 func (c *code) Handle(ctx context.Context, name string, args json.RawMessage) (string, error) {
 	if !c.IsAvailable() {
-		return "", ToolCrash(fmt.Errorf("code tool is not available: store not initialized"))
+		return "", ToolCrash(fmt.Errorf("code is not available"))
 	}
 
 	ctx, observation := obs.Observer.NewObservation(ctx)

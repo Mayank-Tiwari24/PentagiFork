@@ -1,5 +1,5 @@
 - name: deepseek-flash
-  description: DeepSeek-V4.1-Flash-1017 - Cost-efficient general-purpose model with hybrid thinking/non-thinking modes (default thinking, switchable via extra_body). Ideal for routine scanning, OSINT search, tool execution, and output parsing without heavy reasoning token overhead. 1M context, up to 384K output tokens.
+  description: DeepSeek-V4.1-Flash-1017 - Cost-efficient general-purpose model with hybrid thinking/non-thinking modes (default thinking, switchable via extra_body). Ideal for routine scanning, OSINT search, tool execution, and output parsing without heavy reasoning token overhead. 1M context, up to 384K output tokens. Prices below are the peak rate (12:00-18:00 UTC Monday to Friday); off-peak bills half.
   thinking: true
   reasoning:
     efforts: [low, high, max]
@@ -11,7 +11,7 @@
     cache_read: 0.006
 
 - name: deepseek-v4-pro
-  description: DeepSeek-V4-Pro-0813 - Flagship high-tier reasoning model engineered for complex penetration testing logic, active exploitation, WAF evasion, and custom exploit script writing. 1M context, up to 384K output tokens.
+  description: DeepSeek-V4-Pro-0813 - Flagship high-tier reasoning model engineered for complex penetration testing logic, active exploitation, WAF evasion, and custom exploit script writing. 1M context, up to 384K output tokens. Prices below are the peak rate (12:00-18:00 UTC Monday to Friday); off-peak bills half.
   thinking: true
   reasoning:
     efforts: [low, high, max]

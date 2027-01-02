@@ -129,7 +129,7 @@ func (b *browser) wrapCommandResult(ctx context.Context, name, result, url, scre
 
 func (b *browser) Handle(ctx context.Context, name string, args json.RawMessage) (string, error) {
 	if !b.IsAvailable() {
-		return "", ToolCrash(fmt.Errorf("browser service is not available"))
+		return "", ToolCrash(fmt.Errorf("browser is not available"))
 	}
 
 	var action Browser
@@ -299,6 +299,21 @@ func (b *browser) Links(ctx context.Context, url string) (string, string, error)
 	return links, screenshotName, nil
 }
 
+// isLocalHostname reports whether host names a local target by shape alone:
+// localhost, a single label, or a known local zone.
+func isLocalHostname(host string) bool {
+	lowerHost := strings.ToLower(host)
+	if strings.Contains(lowerHost, "localhost") || !strings.Contains(lowerHost, ".") {
+		return true
+	}
+	for _, zone := range localZones {
+		if strings.HasSuffix(lowerHost, zone) {
+			return true
+		}
+	}
+	return false
+}
+
 func (b *browser) resolveUrl(targetURL string) (*url.URL, error) {
 	u, err := url.Parse(targetURL)
 	if err != nil {
@@ -315,23 +330,13 @@ func (b *browser) resolveUrl(targetURL string) (*url.URL, error) {
 	hostIP := net.ParseIP(host)
 	if hostIP != nil {
 		isPrivate = hostIP.IsPrivate() || hostIP.IsLoopback()
-	} else {
-		ip, err := net.ResolveIPAddr("ip", host)
-		if err == nil {
-			isPrivate = ip.IP.IsPrivate() || ip.IP.IsLoopback()
-		} else {
-			lowerHost := strings.ToLower(host)
-			if strings.Contains(lowerHost, "localhost") || !strings.Contains(lowerHost, ".") {
-				isPrivate = true
-			} else {
-				for _, zone := range localZones {
-					if strings.HasSuffix(lowerHost, zone) {
-						isPrivate = true
-						break
-					}
-				}
-			}
-		}
+	} else if isLocalHostname(host) {
+		// A local name is private whatever DNS says: wildcard/search-domain
+		// resolvers answer even unresolvable local names with a public IP,
+		// which would send the target to the public scraper.
+		isPrivate = true
+	} else if ip, err := net.ResolveIPAddr("ip", host); err == nil {
+		isPrivate = ip.IP.IsPrivate() || ip.IP.IsLoopback()
 	}
 
 	var scraperURL string

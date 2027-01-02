@@ -1,6 +1,6 @@
 # Gemini 3.8 / 3.7 Series - Newest Flash generations (August-September 2026)
 - name: gemini-3.8-flash
-  description: Gemini 3.8 Flash - Google's most intelligent Flash model, engineered for long-horizon software engineering, autonomous agents and complex enterprise workflows. Prices below are the promotional rate through 2026-12-31; from 2027-01-01 they return to 1.5 input / 7.5 output
+  description: Gemini 3.8 Flash - Google's most intelligent Flash model, engineered for long-horizon software engineering, autonomous agents and complex enterprise workflows. Prices below are the standard rate.
   thinking: true
   reasoning:
     mode: adaptive
@@ -9,12 +9,12 @@
   context_window: 1048576
   max_output_tokens: 65536
   price:
-    input: 0.75
-    output: 3.75
-    cache_read: 0.075
+    input: 1.5
+    output: 7.5
+    cache_read: 0.15
 
 - name: gemini-3.7-flash
-  description: Gemini 3.7 Flash - Workhorse Flash generation with substantial gains in software engineering, web development and agentic workflows. Prices below are the promotional rate through 2026-12-31; from 2027-01-01 they return to 1.5 input / 7.5 output
+  description: Gemini 3.7 Flash - Workhorse Flash generation with substantial gains in software engineering, web development and agentic workflows. Prices below are the standard rate.
   thinking: true
   reasoning:
     mode: adaptive
@@ -23,13 +23,13 @@
   context_window: 1048576
   max_output_tokens: 65536
   price:
-    input: 0.75
-    output: 3.75
-    cache_read: 0.075
+    input: 1.5
+    output: 7.5
+    cache_read: 0.15
 
 # Gemini 3.6 Series - Latest Stable Flash (July 2026)
 - name: gemini-3.6-flash
-  description: Gemini 3.6 Flash - Newest sustained frontier-level Flash model with higher speed and lower cost than prior generations, excelling at code generation, agentic execution, and spatial reasoning. Ideal for rapid agentic loops through complex coding cycles, making it well suited for iterative exploit development and continuous large-scale penetration testing pipelines with 1M token context. Prices below are the promotional rate through 2026-12-31; from 2027-01-01 they return to 1.5 input / 7.5 output
+  description: Gemini 3.6 Flash - Newest sustained frontier-level Flash model with higher speed and lower cost than prior generations, excelling at code generation, agentic execution, and spatial reasoning. Ideal for rapid agentic loops through complex coding cycles, making it well suited for iterative exploit development and continuous large-scale penetration testing pipelines with 1M token context. Prices below are the standard rate.
   thinking: true
   reasoning:
     mode: adaptive
@@ -38,9 +38,9 @@
   context_window: 1048576
   max_output_tokens: 65536
   price:
-    input: 0.75
-    output: 3.75
-    cache_read: 0.075
+    input: 1.5
+    output: 7.5
+    cache_read: 0.15
 
 # Gemini 3.5 Series - Stable Flash + Flash-Lite (May-July 2026)
 - name: gemini-3.5-flash

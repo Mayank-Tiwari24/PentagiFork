@@ -101,7 +101,10 @@ func (t *terminal) normalizeExecTimeout(timeout time.Duration) time.Duration {
 func (t *terminal) wrapCommandResult(ctx context.Context, args json.RawMessage, name, result string, err error) (string, error) {
 	ctx, observation := obs.Observer.NewObservation(ctx)
 	if err != nil {
-		if errors.Is(err, errContainerNotOperational) || errors.Is(err, ErrToolCrash) {
+		// Only the bare sentinel is fatal: a wrapped one (an edit whose write
+		// found the sandbox stopped after a successful read) already carries
+		// its context and is reported softly, file untouched.
+		if err == errContainerNotOperational || errors.Is(err, ErrToolCrash) {
 			observation.Event(
 				langfuse.WithEventName("terminal tool fatal crash"),
 				langfuse.WithEventInput(args),
@@ -365,24 +368,11 @@ func (t *terminal) getExecResult(ctx context.Context, id string, timeout time.Du
 	}
 	results = fmt.Sprintf("%s\n[exit code: %d]", results, inspect.ExitCode)
 
+	// A death by signal is the command's result, not a tool crash: the
+	// exit code says how it ended. Only the sandbox itself stopping
+	// mid-command earns a note, and only a signal death probes for it.
 	if inspect.ExitCode > 128 && errors.Is(t.requireRunningContainer(ctx), errContainerNotOperational) {
-		return "", ToolCrash(fmt.Errorf("terminal execution crashed: sandbox container stopped during command execution (exit code %d)", inspect.ExitCode))
-	}
-
-	if inspect.ExitCode == 137 {
-		return "", ToolCrash(fmt.Errorf("terminal command killed by system / OOM killer (exit code 137): %s", truncateString(results, 500)))
-	}
-
-	if inspect.ExitCode == 139 {
-		return "", ToolCrash(fmt.Errorf("terminal command crashed with segmentation fault (exit code 139): %s", truncateString(results, 500)))
-	}
-
-	if inspect.ExitCode == 134 {
-		return "", ToolCrash(fmt.Errorf("terminal command aborted (exit code 134): %s", truncateString(results, 500)))
-	}
-
-	if inspect.ExitCode == 143 {
-		return "", ToolCrash(fmt.Errorf("terminal command terminated by SIGTERM (exit code 143): %s", truncateString(results, 500)))
+		results += "\n[interrupted: the sandbox container stopped]"
 	}
 
 	results = enrichWAFAndRateLimitAdvice(results)
@@ -688,4 +678,3 @@ func enrichWAFAndRateLimitAdvice(result string) string {
 	}
 	return result
 }
-
