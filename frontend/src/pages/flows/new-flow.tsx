@@ -38,11 +38,14 @@ function NewFlow() {
             const hasScopeExclude = values.scopeExclude && values.scopeExclude.trim().length > 0;
 
             let finalMessage = values.message;
+
             if (hasScopeInclude || hasScopeExclude) {
                 finalMessage += '\n\n[SCOPE OF WORK]';
+
                 if (hasScopeInclude) {
                     finalMessage += `\nIncluded Targets:\n${values.scopeInclude?.trim()}`;
                 }
+
                 if (hasScopeExclude) {
                     finalMessage += `\n\nExcluded Targets (DO NOT TOUCH):\n${values.scopeExclude?.trim()}`;
                 }
@@ -58,6 +61,7 @@ function NewFlow() {
             }
 
             const roePayload = buildFlowRoEPayload(values);
+
             if (roePayload) {
                 try {
                     await saveFlowRoE(String(flowId), roePayload);

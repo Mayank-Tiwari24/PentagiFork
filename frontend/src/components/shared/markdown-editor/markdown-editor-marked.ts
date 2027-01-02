@@ -986,7 +986,9 @@ const LinkDefinitions = Extension.create({
 });
 
 export const createMarkdownLayer = () => [
-    Markdown.configure({ marked: createTunedMarked() as any }),
+    Markdown.configure({
+        marked: createTunedMarked() as unknown as NonNullable<Parameters<typeof Markdown.configure>[0]>['marked'],
+    }),
     TunedMarkdownText,
     withLayoutFacts(LinkDefinitions),
 ];
