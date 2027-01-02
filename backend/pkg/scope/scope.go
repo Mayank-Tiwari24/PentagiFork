@@ -50,6 +50,18 @@ type RoE struct {
 	// also explicitly inside AllowCIDRs. Default false: internal and cloud
 	// metadata addresses are always refused.
 	AllowPrivate bool `json:"allow_private"`
+	// Mode is the attack mode inside this scope: "safe" (default) or
+	// "fullpower". Empty is safe, so RoEs stored before modes existed
+	// keep the least-privilege behavior.
+	Mode AttackMode `json:"mode,omitempty"`
+	// FullPowerAck is the operator's explicit acknowledgement that full
+	// power depth (authenticated testing, chains, canary proof) is
+	// authorized for this engagement. Full power without it is invalid.
+	FullPowerAck bool `json:"fullpower_ack,omitempty"`
+	// SafeWriteAllowlist holds exact URL path prefixes (e.g. "/login")
+	// where safe mode may still send state-changing requests, for the
+	// few writes a safe engagement cannot avoid. Empty means none.
+	SafeWriteAllowlist []string `json:"safe_write_allowlist,omitempty"`
 }
 
 // Validate reports whether the RoE is usable at all. An RoE that fails
@@ -80,6 +92,18 @@ func (r *RoE) Validate() error {
 	for _, port := range r.AllowPorts {
 		if port < 1 || port > 65535 {
 			return fmt.Errorf("%w: invalid port %d", ErrNotConfigured, port)
+		}
+	}
+	mode, err := NormalizeMode(string(r.Mode))
+	if err != nil {
+		return err
+	}
+	if mode == ModeFullPower && !r.FullPowerAck {
+		return fmt.Errorf("%w: fullpower mode requires operator acknowledgement (fullpower_ack)", ErrNotConfigured)
+	}
+	for _, path := range r.SafeWriteAllowlist {
+		if !strings.HasPrefix(strings.TrimSpace(path), "/") {
+			return fmt.Errorf("%w: safe write allowlist entry %q must be an absolute path prefix", ErrNotConfigured, path)
 		}
 	}
 	return nil

@@ -19,6 +19,7 @@ import (
 	obs "pentagi/pkg/observability"
 	"pentagi/pkg/observability/langfuse"
 	"pentagi/pkg/providers/pconfig"
+	"pentagi/pkg/scope"
 	"pentagi/pkg/templates"
 	"pentagi/pkg/tools"
 
@@ -960,10 +961,15 @@ func (fp *flowProvider) flowBudget() *budget.Tracker {
 	fp.mx.Lock()
 	defer fp.mx.Unlock()
 	if fp.budgetTracker == nil {
+		// Attack mode scales spend inside the hard caps: safe mode runs
+		// at half the configured caps, full power may use all of them.
+		// An invalid mode value falls back to safe scaling.
+		mode, _ := scope.NormalizeMode(fp.cfg.ScopeMode)
+		scale := (&scope.RoE{Mode: mode}).Limits().BudgetScalePercent
 		fp.budgetTracker = budget.NewTracker(budget.Limits{
-			MaxTokens:       int64(fp.cfg.FlowMaxTokens),
-			MaxRequests:     fp.cfg.FlowMaxRequests,
-			MaxCostCents:    int64(fp.cfg.FlowMaxCostCents),
+			MaxTokens:       int64(fp.cfg.FlowMaxTokens) * int64(scale) / 100,
+			MaxRequests:     fp.cfg.FlowMaxRequests * scale / 100,
+			MaxCostCents:    int64(fp.cfg.FlowMaxCostCents) * int64(scale) / 100,
 			MaxWall:         time.Duration(fp.cfg.FlowMaxWallMinutes) * time.Minute,
 			ReservePercent:  fp.cfg.FlowReservePercent,
 			DuplicateLimit:  fp.cfg.FlowDuplicateLimit,

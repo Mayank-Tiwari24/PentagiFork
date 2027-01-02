@@ -12,15 +12,18 @@ import (
 // comma-separated. The window is either explicit RFC3339 start/end or a
 // duration in hours starting at build time.
 type Provisioning struct {
-	AllowHosts   string
-	DenyHosts    string
-	AllowCIDRs   string
-	DenyCIDRs    string
-	AllowPorts   string
-	WindowHours  int
-	WindowStart  string
-	WindowEnd    string
-	AllowPrivate bool
+	AllowHosts         string
+	DenyHosts          string
+	AllowCIDRs         string
+	DenyCIDRs          string
+	AllowPorts         string
+	WindowHours        int
+	WindowStart        string
+	WindowEnd          string
+	AllowPrivate       bool
+	Mode               string
+	FullPowerAck       bool
+	SafeWriteAllowlist string
 }
 
 // BuildRoE parses provisioning into a validated RoE. Any parse problem is
@@ -32,14 +35,21 @@ func (p Provisioning) BuildRoE(now time.Time) (*RoE, error) {
 	}
 
 	roe := &RoE{
-		Version:      1,
-		AllowHosts:   splitList(p.AllowHosts),
-		DenyHosts:    splitList(p.DenyHosts),
-		AllowCIDRs:   splitList(p.AllowCIDRs),
-		DenyCIDRs:    splitList(p.DenyCIDRs),
-		AllowPorts:   ports,
-		AllowPrivate: p.AllowPrivate,
+		Version:            1,
+		AllowHosts:         splitList(p.AllowHosts),
+		DenyHosts:          splitList(p.DenyHosts),
+		AllowCIDRs:         splitList(p.AllowCIDRs),
+		DenyCIDRs:          splitList(p.DenyCIDRs),
+		AllowPorts:         ports,
+		AllowPrivate:       p.AllowPrivate,
+		FullPowerAck:       p.FullPowerAck,
+		SafeWriteAllowlist: splitList(p.SafeWriteAllowlist),
 	}
+	mode, err := NormalizeMode(p.Mode)
+	if err != nil {
+		return nil, err
+	}
+	roe.Mode = mode
 
 	switch {
 	case p.WindowStart != "" || p.WindowEnd != "":

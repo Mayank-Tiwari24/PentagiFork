@@ -9,6 +9,7 @@ import (
 	"pentagi/pkg/exploit"
 	"pentagi/pkg/playbooks"
 	"pentagi/pkg/recon"
+	"pentagi/pkg/scope"
 	"pentagi/pkg/verify"
 )
 
@@ -116,6 +117,10 @@ func (t *ReconVerifyTool) verifyFinding(args json.RawMessage) (string, error) {
 		sb.WriteString("Not proven yet. Gather the missing evidence/reproduction before reporting at the downgraded severity.\n")
 	}
 	sb.Write(out)
+	sb.WriteString("\nProof boundaries by attack mode:\n")
+	sb.WriteString(scope.Guidance(scope.ModeSafe) + "\n")
+	sb.WriteString(scope.Guidance(scope.ModeFullPower) + "\n")
+	sb.WriteString("Admin/database reachability counts as proven only via operator test accounts or canary records with read-only proof; real user data in evidence kills the finding.\n")
 	return sb.String(), nil
 }
 
@@ -132,7 +137,7 @@ func (t *ReconVerifyTool) getPlaybook(args json.RawMessage) (string, error) {
 		}
 		return fmt.Sprintf("unknown playbook %q; available: %s", action.ID, strings.Join(ids, ", ")), nil
 	}
-	return playbooks.RenderDetail(pb), nil
+	return playbooks.RenderDetail(pb) + "\n## Attack-mode proof boundaries\n" + scope.Guidance(scope.ModeSafe) + "\n" + scope.Guidance(scope.ModeFullPower) + "\nIn fullpower, prioritize authenticated surfaces and Chain next steps; in safe mode, stop at read-only proof.\n", nil
 }
 
 func (t *ReconVerifyTool) exploitGate(args json.RawMessage) (string, error) {

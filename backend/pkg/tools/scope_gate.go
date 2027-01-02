@@ -30,6 +30,7 @@ type scopeGate struct {
 	enabled bool
 	roe     *scope.RoE
 	err     error
+	pacer   modePacer
 }
 
 // targetTouchingTools can reach the target directly. File, memory and
@@ -39,6 +40,7 @@ var targetTouchingTools = map[string]bool{
 	BrowserToolName:         true,
 	TerminalSessionToolName: true,
 	HTTPBrowserToolName:     true,
+	JSBrowserToolName:       true,
 }
 
 func newScopeGate(cfg *config.Config) *scopeGate {
@@ -46,15 +48,18 @@ func newScopeGate(cfg *config.Config) *scopeGate {
 		return &scopeGate{}
 	}
 	roe, err := scope.Provisioning{
-		AllowHosts:   cfg.ScopeAllowHosts,
-		DenyHosts:    cfg.ScopeDenyHosts,
-		AllowCIDRs:   cfg.ScopeAllowCIDRs,
-		DenyCIDRs:    cfg.ScopeDenyCIDRs,
-		AllowPorts:   cfg.ScopeAllowPorts,
-		WindowHours:  cfg.ScopeWindowHours,
-		WindowStart:  cfg.ScopeWindowStart,
-		WindowEnd:    cfg.ScopeWindowEnd,
-		AllowPrivate: cfg.ScopeAllowPrivate,
+		AllowHosts:         cfg.ScopeAllowHosts,
+		DenyHosts:          cfg.ScopeDenyHosts,
+		AllowCIDRs:         cfg.ScopeAllowCIDRs,
+		DenyCIDRs:          cfg.ScopeDenyCIDRs,
+		AllowPorts:         cfg.ScopeAllowPorts,
+		WindowHours:        cfg.ScopeWindowHours,
+		WindowStart:        cfg.ScopeWindowStart,
+		WindowEnd:          cfg.ScopeWindowEnd,
+		AllowPrivate:       cfg.ScopeAllowPrivate,
+		Mode:               cfg.ScopeMode,
+		FullPowerAck:       cfg.ScopeFullPowerAck,
+		SafeWriteAllowlist: cfg.ScopeSafeWriteAllowlist,
 	}.BuildRoE(time.Now())
 	return &scopeGate{enabled: true, roe: roe, err: err}
 }
@@ -80,7 +85,22 @@ func (g *scopeGate) check(toolName string, args json.RawMessage, now time.Time) 
 				"do not retry with a different form of the same target.", err), true
 		}
 	}
+	if refusal, blocked := g.checkMode(toolName, args); blocked {
+		return refusal, true
+	}
+	if delay := g.pacer.wait(g.roe.ModeOrDefault(), now); delay > 0 {
+		time.Sleep(delay)
+	}
 	return "", false
+}
+
+// Mode returns the attack mode in force (safe when enforcement is off
+// or no RoE is provisioned).
+func (g *scopeGate) Mode() scope.AttackMode {
+	if g == nil || !g.enabled || g.roe == nil {
+		return scope.ModeSafe
+	}
+	return g.roe.ModeOrDefault()
 }
 
 type scopeTarget struct {
