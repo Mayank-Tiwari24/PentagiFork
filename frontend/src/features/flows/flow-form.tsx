@@ -38,6 +38,7 @@ import {
     InputGroupInput,
     InputGroupTextareaAutosize,
 } from '@/components/ui/input-group';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -60,6 +61,8 @@ const formSchema = z.object({
     roeAllowPrivate: z.boolean().optional(),
     roeDenyCidrs: z.string().optional(),
     roeDenyHosts: z.string().optional(),
+    roeFullPowerAck: z.boolean().optional(),
+    roeMode: z.string().optional(),
     roeWindowHours: z.string().optional(),
     scopeExclude: z.string().optional(),
     scopeInclude: z.string().optional(),
@@ -167,6 +170,8 @@ export function FlowForm({
             roeAllowPrivate: defaultValues?.roeAllowPrivate ?? false,
             roeDenyCidrs: defaultValues?.roeDenyCidrs ?? '',
             roeDenyHosts: defaultValues?.roeDenyHosts ?? '',
+            roeFullPowerAck: defaultValues?.roeFullPowerAck ?? false,
+            roeMode: defaultValues?.roeMode ?? 'safe',
             roeWindowHours: defaultValues?.roeWindowHours ?? '',
             scopeExclude: defaultValues?.scopeExclude ?? '',
             scopeInclude: defaultValues?.scopeInclude ?? '',
@@ -955,6 +960,53 @@ export function FlowForm({
                                                 className="min-h-[36px] text-xs"
                                                 disabled={isFormDisabled}
                                                 placeholder="e.g. 24"
+                                            />
+                                        </FormControl>
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={control}
+                                name="roeMode"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel className="text-xs">Attack Mode</FormLabel>
+                                        <Select
+                                            disabled={isFormDisabled}
+                                            onValueChange={field.onChange}
+                                            value={field.value ?? 'safe'}
+                                        >
+                                            <FormControl>
+                                                <SelectTrigger className="text-xs">
+                                                    <SelectValue />
+                                                </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                                <SelectItem value="safe">
+                                                    Safe — read-only proof, no state change
+                                                </SelectItem>
+                                                <SelectItem value="fullpower">
+                                                    Full Power — max depth, canary proof only
+                                                </SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={control}
+                                name="roeFullPowerAck"
+                                render={({ field }) => (
+                                    <FormItem className="flex items-center justify-between">
+                                        <FormLabel className="text-xs">
+                                            I acknowledge Full Power depth is authorized (test accounts/canary proof
+                                            only, no real-data harm)
+                                        </FormLabel>
+                                        <FormControl>
+                                            <Switch
+                                                checked={field.value ?? false}
+                                                disabled={isFormDisabled}
+                                                onCheckedChange={field.onChange}
                                             />
                                         </FormControl>
                                     </FormItem>

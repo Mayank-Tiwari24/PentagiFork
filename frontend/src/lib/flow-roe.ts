@@ -7,6 +7,8 @@ export interface FlowRoEFormValues {
     roeAllowPrivate?: boolean;
     roeDenyCidrs?: string;
     roeDenyHosts?: string;
+    roeFullPowerAck?: boolean;
+    roeMode?: string;
     roeWindowHours?: string;
 }
 
@@ -22,6 +24,8 @@ export interface FlowRoEPayload {
     allow_private?: boolean;
     deny_cidrs?: string[];
     deny_hosts?: string[];
+    fullpower_ack?: boolean;
+    mode?: 'fullpower' | 'safe';
     window_hours?: number;
 }
 
@@ -81,6 +85,16 @@ export function buildFlowRoEPayload(values: FlowRoEFormValues): FlowRoEPayload |
 
     if (values.roeAllowPrivate) {
         payload.allow_private = true;
+    }
+
+    // Attack mode: safe is the default and is sent explicitly so the
+    // stored RoE records the operator's choice. Full power is only sent
+    // with the acknowledgement; without it the backend refuses the RoE.
+    if (values.roeMode === 'fullpower') {
+        payload.mode = 'fullpower';
+        payload.fullpower_ack = values.roeFullPowerAck === true;
+    } else {
+        payload.mode = 'safe';
     }
 
     return payload;

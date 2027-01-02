@@ -347,6 +347,11 @@ type Config struct {
 	ScopeWindowStart  string `env:"SCOPE_WINDOW_START"`
 	ScopeWindowEnd    string `env:"SCOPE_WINDOW_END"`
 	ScopeAllowPrivate bool   `env:"SCOPE_ALLOW_PRIVATE" envDefault:"false"`
+	// Attack mode inside scope: safe (default) or fullpower. Full power
+	// additionally requires SCOPE_FULLPOWER_ACK=true.
+	ScopeMode               string `env:"SCOPE_MODE" envDefault:"safe"`
+	ScopeFullPowerAck       bool   `env:"SCOPE_FULLPOWER_ACK" envDefault:"false"`
+	ScopeSafeWriteAllowlist string `env:"SCOPE_SAFE_WRITE_ALLOWLIST"`
 
 	// === Agent Planning Phase Configuration ===
 	AgentPlanningStepEnabled bool `env:"AGENT_PLANNING_STEP_ENABLED" envDefault:"false"`
