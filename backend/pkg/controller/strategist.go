@@ -35,8 +35,8 @@ func recoveryPrompt(failedTask tools.SubtaskInfo, errorLog string, flowState *Fl
 	sb.WriteString("then return a JSON array of recovery operations.\n\n")
 
 	sb.WriteString("## Failed Subtask\n")
-	sb.WriteString(fmt.Sprintf("- Title: %s\n", failedTask.Title))
-	sb.WriteString(fmt.Sprintf("- Description: %s\n", failedTask.Description))
+	fmt.Fprintf(&sb, "- Title: %s\n", failedTask.Title)
+	fmt.Fprintf(&sb, "- Description: %s\n", failedTask.Description)
 
 	sb.WriteString("\n## Error Log\n```\n")
 	// Truncate very long error logs to stay within token budget.
@@ -50,7 +50,7 @@ func recoveryPrompt(failedTask tools.SubtaskInfo, errorLog string, flowState *Fl
 	sb.WriteString("\n```\n")
 
 	sb.WriteString("\n## Flow Context\n")
-	sb.WriteString(fmt.Sprintf("- Flow ID: %d\n", flowState.FlowID))
+	fmt.Fprintf(&sb, "- Flow ID: %d\n", flowState.FlowID)
 
 	sb.WriteString("\n## Response Format\n")
 	sb.WriteString("Return ONLY a JSON array of operations. Each operation is an object with:\n")
@@ -147,10 +147,10 @@ func parseRecoveryOps(response string, failedTaskID int64) ([]tools.SubtaskOpera
 	cleaned = cleaned[start : end+1]
 
 	var rawOps []struct {
-		Op          string  `json:"op"`
-		ID          *int64  `json:"id"`
-		Title       string  `json:"title"`
-		Description string  `json:"description"`
+		Op          string `json:"op"`
+		ID          *int64 `json:"id"`
+		Title       string `json:"title"`
+		Description string `json:"description"`
 	}
 
 	if err := json.Unmarshal([]byte(cleaned), &rawOps); err != nil {

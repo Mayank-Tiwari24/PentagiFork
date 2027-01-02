@@ -18,9 +18,9 @@ import { z } from 'zod';
 
 import type { UserResourceFragmentFragment } from '@/graphql/types';
 
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { ProviderIcon } from '@/components/icons/provider-icon';
 import ConfirmationDialog from '@/components/shared/confirmation-dialog';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -54,16 +54,16 @@ const formSchema = z.object({
     message: z.string().trim().min(1, { message: 'Message cannot be empty' }),
     providerName: z.string().trim().min(1, { message: 'Provider must be selected' }),
     resourceIds: z.array(z.string()),
-    useAgents: z.boolean(),
-    scopeInclude: z.string().optional(),
-    scopeExclude: z.string().optional(),
-    roeAllowHosts: z.string().optional(),
-    roeDenyHosts: z.string().optional(),
     roeAllowCidrs: z.string().optional(),
-    roeDenyCidrs: z.string().optional(),
+    roeAllowHosts: z.string().optional(),
     roeAllowPorts: z.string().optional(),
-    roeWindowHours: z.string().optional(),
     roeAllowPrivate: z.boolean().optional(),
+    roeDenyCidrs: z.string().optional(),
+    roeDenyHosts: z.string().optional(),
+    roeWindowHours: z.string().optional(),
+    scopeExclude: z.string().optional(),
+    scopeInclude: z.string().optional(),
+    useAgents: z.boolean(),
 });
 
 export interface FlowFormProps {
@@ -161,16 +161,16 @@ export function FlowForm({
             message: defaultValues?.message ?? '',
             providerName: defaultValues?.providerName ?? '',
             resourceIds: defaultValues?.resourceIds ?? [],
-            useAgents: defaultValues?.useAgents ?? false,
-            scopeInclude: defaultValues?.scopeInclude ?? '',
-            scopeExclude: defaultValues?.scopeExclude ?? '',
-            roeAllowHosts: defaultValues?.roeAllowHosts ?? '',
-            roeDenyHosts: defaultValues?.roeDenyHosts ?? '',
             roeAllowCidrs: defaultValues?.roeAllowCidrs ?? '',
-            roeDenyCidrs: defaultValues?.roeDenyCidrs ?? '',
+            roeAllowHosts: defaultValues?.roeAllowHosts ?? '',
             roeAllowPorts: defaultValues?.roeAllowPorts ?? '',
-            roeWindowHours: defaultValues?.roeWindowHours ?? '',
             roeAllowPrivate: defaultValues?.roeAllowPrivate ?? false,
+            roeDenyCidrs: defaultValues?.roeDenyCidrs ?? '',
+            roeDenyHosts: defaultValues?.roeDenyHosts ?? '',
+            roeWindowHours: defaultValues?.roeWindowHours ?? '',
+            scopeExclude: defaultValues?.scopeExclude ?? '',
+            scopeInclude: defaultValues?.scopeInclude ?? '',
+            useAgents: defaultValues?.useAgents ?? false,
         },
         schema: formSchema,
     });
@@ -503,9 +503,9 @@ export function FlowForm({
     return (
         <Form {...form}>
             <form
+                className="flex flex-col gap-2"
                 noValidate
                 onSubmit={handleFormSubmit(handleSubmit)}
-                className="flex flex-col gap-2"
             >
                 <FormField
                     control={control}
@@ -812,13 +812,13 @@ export function FlowForm({
                     )}
                 />
                 <Accordion
-                    type="single"
-                    collapsible
                     className="w-full"
+                    collapsible
+                    type="single"
                 >
                     <AccordionItem
-                        value="scope"
                         className="border-b-0"
+                        value="scope"
                     >
                         <AccordionTrigger className="text-muted-foreground py-2 text-xs hover:no-underline">
                             Scope of Work / Rules of Engagement (Optional)

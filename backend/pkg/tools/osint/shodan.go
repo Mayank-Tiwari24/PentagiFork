@@ -167,9 +167,9 @@ func (s *ShodanTool) dnsResolve(ctx context.Context, hostname string) (string, e
 	}
 
 	var sb strings.Builder
-	sb.WriteString(fmt.Sprintf("DNS Resolution for %s:\n", hostname))
+	fmt.Fprintf(&sb, "DNS Resolution for %s:\n", hostname)
 	for host, ip := range result {
-		sb.WriteString(fmt.Sprintf("  %s → %s\n", host, ip))
+		fmt.Fprintf(&sb, "  %s → %s\n", host, ip)
 	}
 	return sb.String(), nil
 }
@@ -228,12 +228,12 @@ func (s *ShodanTool) formatHostResult(data map[string]any) string {
 	os, _ := data["os"].(string)
 	country, _ := data["country_code"].(string)
 
-	sb.WriteString(fmt.Sprintf("=== Shodan Host Report: %s ===\n", ip))
-	sb.WriteString(fmt.Sprintf("Organization: %s\n", org))
+	fmt.Fprintf(&sb, "=== Shodan Host Report: %s ===\n", ip)
+	fmt.Fprintf(&sb, "Organization: %s\n", org)
 	if os != "" {
-		sb.WriteString(fmt.Sprintf("OS: %s\n", os))
+		fmt.Fprintf(&sb, "OS: %s\n", os)
 	}
-	sb.WriteString(fmt.Sprintf("Country: %s\n", country))
+	fmt.Fprintf(&sb, "Country: %s\n", country)
 
 	// Open ports
 	if ports, ok := data["ports"].([]any); ok {
@@ -241,23 +241,23 @@ func (s *ShodanTool) formatHostResult(data map[string]any) string {
 		for _, p := range ports {
 			portStrs = append(portStrs, fmt.Sprintf("%v", p))
 		}
-		sb.WriteString(fmt.Sprintf("Open Ports: %s\n", strings.Join(portStrs, ", ")))
+		fmt.Fprintf(&sb, "Open Ports: %s\n", strings.Join(portStrs, ", "))
 	}
 
 	// Vulnerabilities
 	if vulns, ok := data["vulns"].([]any); ok && len(vulns) > 0 {
-		sb.WriteString(fmt.Sprintf("\nKnown Vulnerabilities (%d):\n", len(vulns)))
+		fmt.Fprintf(&sb, "\nKnown Vulnerabilities (%d):\n", len(vulns))
 		for _, v := range vulns {
-			sb.WriteString(fmt.Sprintf("  - %v\n", v))
+			fmt.Fprintf(&sb, "  - %v\n", v)
 		}
 	}
 
 	// Services/banners
 	if matches, ok := data["data"].([]any); ok {
-		sb.WriteString(fmt.Sprintf("\nServices (%d):\n", len(matches)))
+		fmt.Fprintf(&sb, "\nServices (%d):\n", len(matches))
 		for i, m := range matches {
 			if i >= 20 {
-				sb.WriteString(fmt.Sprintf("  ... and %d more\n", len(matches)-20))
+				fmt.Fprintf(&sb, "  ... and %d more\n", len(matches)-20)
 				break
 			}
 			if match, ok := m.(map[string]any); ok {
@@ -266,11 +266,11 @@ func (s *ShodanTool) formatHostResult(data map[string]any) string {
 				product, _ := match["product"].(string)
 				version, _ := match["version"].(string)
 
-				sb.WriteString(fmt.Sprintf("  Port %d/%s", int(port), transport))
+				fmt.Fprintf(&sb, "  Port %d/%s", int(port), transport)
 				if product != "" {
-					sb.WriteString(fmt.Sprintf(" — %s", product))
+					fmt.Fprintf(&sb, " — %s", product)
 					if version != "" {
-						sb.WriteString(fmt.Sprintf(" %s", version))
+						fmt.Fprintf(&sb, " %s", version)
 					}
 				}
 				sb.WriteString("\n")
@@ -285,7 +285,7 @@ func (s *ShodanTool) formatSearchResult(data map[string]any, max int) string {
 	var sb strings.Builder
 
 	total, _ := data["total"].(float64)
-	sb.WriteString(fmt.Sprintf("Shodan Search Results (total: %d)\n\n", int(total)))
+	fmt.Fprintf(&sb, "Shodan Search Results (total: %d)\n\n", int(total))
 
 	matches, _ := data["matches"].([]any)
 	for i, m := range matches {
@@ -298,12 +298,12 @@ func (s *ShodanTool) formatSearchResult(data map[string]any, max int) string {
 			org, _ := match["org"].(string)
 			product, _ := match["product"].(string)
 
-			sb.WriteString(fmt.Sprintf("[%d] %s:%d", i+1, ip, int(port)))
+			fmt.Fprintf(&sb, "[%d] %s:%d", i+1, ip, int(port))
 			if org != "" {
-				sb.WriteString(fmt.Sprintf(" (%s)", org))
+				fmt.Fprintf(&sb, " (%s)", org)
 			}
 			if product != "" {
-				sb.WriteString(fmt.Sprintf(" — %s", product))
+				fmt.Fprintf(&sb, " — %s", product)
 			}
 			sb.WriteString("\n")
 		}
@@ -316,7 +316,7 @@ func (s *ShodanTool) formatExploitResult(data map[string]any, max int) string {
 	var sb strings.Builder
 
 	total, _ := data["total"].(float64)
-	sb.WriteString(fmt.Sprintf("Exploit Search Results (total: %d)\n\n", int(total)))
+	fmt.Fprintf(&sb, "Exploit Search Results (total: %d)\n\n", int(total))
 
 	matches, _ := data["matches"].([]any)
 	for i, m := range matches {
@@ -333,14 +333,14 @@ func (s *ShodanTool) formatExploitResult(data map[string]any, max int) string {
 				desc = desc[:200] + "..."
 			}
 
-			sb.WriteString(fmt.Sprintf("[%d] %s (source: %s, id: %s)\n", i+1, desc, source, id))
+			fmt.Fprintf(&sb, "[%d] %s (source: %s, id: %s)\n", i+1, desc, source, id)
 
 			if cves, ok := match["cve"].([]any); ok && len(cves) > 0 {
 				cveStrs := make([]string, 0, len(cves))
 				for _, c := range cves {
 					cveStrs = append(cveStrs, fmt.Sprintf("%v", c))
 				}
-				sb.WriteString(fmt.Sprintf("    CVEs: %s\n", strings.Join(cveStrs, ", ")))
+				fmt.Fprintf(&sb, "    CVEs: %s\n", strings.Join(cveStrs, ", "))
 			}
 		}
 	}

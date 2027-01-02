@@ -39,7 +39,7 @@ const (
 	maxGeneralAgentChainIterations = 35
 	maxLimitedAgentChainIterations = 20
 	maxAgentShutdownIterations     = 3
-	maxSoftDetectionsBeforeAbort   = 1
+	maxSoftDetectionsBeforeAbort   = 4
 	delayBetweenRetries            = 5 * time.Second
 )
 
@@ -336,7 +336,7 @@ func (fp *flowProvider) execToolCall(
 
 	if detector.detect(toolCall) {
 		if len(detector.funcCalls) >= RepeatingToolCallThreshold+maxSoftDetectionsBeforeAbort {
-			errMsg := fmt.Sprintf("tool '%s' repeated %d times consecutively, auto-pausing chain to prevent token burn", funcName, len(detector.funcCalls))
+			errMsg := fmt.Sprintf("tool '%s' repeated %d times consecutively, aborting chain", funcName, len(detector.funcCalls))
 			logger.WithField("repeat_count", len(detector.funcCalls)).Error(errMsg)
 			return "", tools.ToolCrash(errors.New(errMsg))
 		}

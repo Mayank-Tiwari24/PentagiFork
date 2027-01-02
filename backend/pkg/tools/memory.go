@@ -49,7 +49,7 @@ func NewMemoryTool(
 
 func (m *memory) Handle(ctx context.Context, name string, args json.RawMessage) (string, error) {
 	if !m.IsAvailable() {
-		return "", ToolCrash(fmt.Errorf("memory tool is not available: store not initialized"))
+		return "", ToolCrash(fmt.Errorf("memory is not available"))
 	}
 
 	ctx, observation := obs.Observer.NewObservation(ctx)

@@ -5,6 +5,7 @@ import (
 	"embed"
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"os"
 	"reflect"
 
@@ -14,6 +15,7 @@ import (
 	"pentagi/pkg/system"
 	"pentagi/pkg/templates"
 
+	awshttp "github.com/aws/aws-sdk-go-v2/aws/transport/http"
 	bconfig "github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/service/bedrockruntime"
@@ -126,7 +128,17 @@ func New(
 		return nil, fmt.Errorf("failed to create HTTP client: %w", err)
 	}
 
-	opts = append(opts, bconfig.WithHTTPClient(httpClient))
+	// The SDK's custom-CA-bundle resolution (AWS_CA_BUNDLE) type-asserts the
+	// HTTP client to *awshttp.BuildableClient and fails config load for a
+	// plain *http.Client, so hand it a buildable client carrying the system
+	// client's transport (proxy, root CAs, insecure flag) and timeout.
+	buildable := awshttp.NewBuildableClient().WithTimeout(httpClient.Timeout)
+	if transport, ok := httpClient.Transport.(*http.Transport); ok {
+		buildable = buildable.WithTransportOptions(func(tr *http.Transport) {
+			*tr = *transport.Clone()
+		})
+	}
+	opts = append(opts, bconfig.WithHTTPClient(buildable))
 
 	bcfg, err := bconfig.LoadDefaultConfig(context.Background(), opts...)
 	if err != nil {
